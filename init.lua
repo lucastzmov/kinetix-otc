@@ -83,7 +83,7 @@ if ENABLE_SERVERS then
         -- @field useAuthenticator Enables additional authentication layer
         --
         ["https://ravyria.com.br/api/login"] = {
-            port = 7175,
+            port = 443,
             httpLogin = true,
             useAuthenticator = false
         }
