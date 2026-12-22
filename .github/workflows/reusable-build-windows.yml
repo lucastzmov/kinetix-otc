@@ -96,4 +96,3 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: build/windows-release/bin/
-
