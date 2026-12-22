@@ -4,19 +4,19 @@
 -- updater
 Services = {
     --updater = "http://localhost/api/updater.php", --./updater
-    status = "http://127.0.0.1:8000/api/login", --./client_entergame | ./client_topmenu
-    hints = "http://127.0.0.1:8000/hints.json", --./client_bottommenu, left window of the login screen
+    status = "https://ravyria.com.br/api/login", --./client_entergame | ./client_topmenu
+    hints = "https://ravyria.com.br/hints.json", --./client_bottommenu, left window of the login screen
     --websites = "http://localhost/?subtopic=accountmanagement", --used where manageAccount or recoverAccount is missing
-    recoverAccount = "http://127.0.0.1:8000/recover", --./client_entergame "Forgot password and/or email"
-    manageAccount = "http://127.0.0.1:8000/account", --./client_entergame and client_topmenu "Manage Account"
-    manageClients = "http://127.0.0.1:8000/download", --./client_topmenu "Manage Clients" (the official opens the launcher)
+    recoverAccount = "https://ravyria.com.br/recover", --./client_entergame "Forgot password and/or email"
+    manageAccount = "https://ravyria.com.br/account", --./client_entergame and client_topmenu "Manage Account"
+    manageClients = "https://ravyria.com.br/download", --./client_topmenu "Manage Clients" (the official opens the launcher)
     --twitch = "https://www.twitch.tv/...", --./client_topmenu: channel of the Twitch logo (default: the official one)
     --youtube = "https://www.youtube.com/...", --./client_topmenu: channel of the YouTube logo (default: the official one)
     --discord = "https://discord.gg/...", --./client_topmenu: shows the Discord logo, which the official bar does not have
-    createAccount = "http://127.0.0.1:8000/api/accountcreation", --./client_entergame: Start Your Journey and Create a new Character
+    createAccount = "https://ravyria.com.br/api/accountcreation", --./client_entergame: Start Your Journey and Create a new Character
     --survey = "http://localhost/survey", --./client_entergame: page of the Survey Invitation (default: the official one)
-    crashReport = "http://127.0.0.1:8000/api/crashreport", --./client_crashreport: Error Report after a crash
-    getCoinsUrl = "http://127.0.0.1:8000/shop", --./game_store, game_market and character list
+    crashReport = "https://ravyria.com.br/api/crashreport", --./client_crashreport: Error Report after a crash
+    getCoinsUrl = "https://ravyria.com.br/shop", --./game_store, game_market and character list
     clientAssets = {
         enabled = false,
         repository = "dudantas/tibia-client",
@@ -82,7 +82,7 @@ if ENABLE_SERVERS then
         -- @field httpLogin Enables HTTP-based login on the server
         -- @field useAuthenticator Enables additional authentication layer
         --
-        ["http://127.0.0.1:8000/api/login"] = {
+        ["https://ravyria.com.br/api/login"] = {
             port = 7175,
             httpLogin = true,
             useAuthenticator = false
