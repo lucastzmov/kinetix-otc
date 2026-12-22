@@ -184,16 +184,6 @@ jobs:
     uses: ./.github/workflows/reusable-tests-lua.yml
     secrets: inherit
 
-  build-linux:
-    name: Build - Linux
-    needs: [changes, checks, tests-lua]
-    if: needs.changes.outputs.compile == 'true' && needs.checks.result == 'success' && needs.tests-lua.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    permissions:
-      contents: read
-      packages: read
-    uses: ./.github/workflows/reusable-build-linux.yml
-    secrets: inherit
-
   build-windows:
     name: Build - Windows
     needs: [changes, checks, tests-lua]
@@ -202,46 +192,4 @@ jobs:
       contents: read
       packages: read
     uses: ./.github/workflows/reusable-build-windows.yml
-    secrets: inherit
-
-  build-macos:
-    name: Build - macOS
-    needs: [changes, checks, tests-lua]
-    if: needs.changes.outputs.macos == 'true' && needs.checks.result == 'success' && needs.tests-lua.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/reusable-build-macos.yml
-    secrets: inherit
-
-  build-android-apk:
-    name: Build - Android APK
-    needs: [changes, checks, tests-lua]
-    if: needs.changes.outputs.android == 'true' && needs.checks.result == 'success' && needs.tests-lua.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: ./.github/workflows/reusable-build-android-apk.yml
-    secrets: inherit
-
-  build-docker:
-    name: Build - Docker
-    needs: [changes, checks, tests-lua]
-    if: needs.changes.outputs.docker == 'true' && needs.checks.result == 'success' && needs.tests-lua.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/reusable-build-docker.yml
-    with:
-      push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-      vcpkg_binary_cache_access: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'readwrite' || 'read' }}
-    secrets: inherit
-
-  build-browser:
-    name: Build - Browser
-    needs: [changes, checks, tests-lua]
-    if: needs.changes.outputs.browser == 'true' && needs.checks.result == 'success' && needs.tests-lua.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    permissions:
-      contents: read
-    uses: ./.github/workflows/reusable-build-browser.yml
     secrets: inherit
