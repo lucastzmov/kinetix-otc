@@ -90,7 +90,11 @@ local function load(version)
         -- sound files are optional, this means that failing to load them
         -- will not block logging into game
         if g_sounds then
-            g_sounds.loadClientFiles(resolvepath(string.format('/data/sounds/%d/', version)))
+            -- a client without the sound files of this version just stays without sound
+            local soundsPath = resolvepath(string.format('/data/sounds/%d/', version))
+            if g_resources.fileExists(soundsPath .. 'catalog-sound.json') then
+                g_sounds.loadClientFiles(soundsPath)
+            end
             if modules.client and modules.client.playTitleMusic then
                 modules.client.playTitleMusic()
             end
