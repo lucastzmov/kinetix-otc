@@ -341,7 +341,10 @@ local function cleanupMultiActionState()
     end
 end
 
-local function onActiveStances(_, _, buffer)
+-- true once the server sent the stances of this session
+local stancesReceived = false
+
+local function applyActiveStances(buffer)
     activeStances = {}
     for id in buffer:gmatch('%d+') do
         activeStances[tonumber(id)] = true
@@ -351,6 +354,15 @@ local function onActiveStances(_, _, buffer)
             updateButtonState(button)
         end
     end
+end
+
+local function onActiveStances(_, _, buffer)
+    stancesReceived = true
+    local saved = g_settings.getNode('activeStances') or {}
+    saved[g_game.getCharacterName()] = buffer
+    g_settings.setNode('activeStances', saved)
+    g_settings.save()
+    applyActiveStances(buffer)
 end
 
 --- Initializes the action bar controller
@@ -419,11 +431,17 @@ function ActionBarController:onGameStart()
         updateActionPassive()
         updateVisibleWidgets()
         isLoaded = true
+        -- a reconnection to a character that stayed online does not send the stances again
+        if not stancesReceived then
+            local saved = g_settings.getNode('activeStances') or {}
+            applyActiveStances(tostring(saved[g_game.getCharacterName()] or ''))
+        end
     end, 300, "update_items")
 end
 
 function ActionBarController:onGameEnd()
     isLoaded = false
+    stancesReceived = false
     activeStances = {}
     resetAutoInsertSpells()
     cleanupMultiActionState()
