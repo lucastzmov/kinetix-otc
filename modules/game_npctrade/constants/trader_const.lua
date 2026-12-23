@@ -27,9 +27,10 @@ controllerNpcTrader.MIN_DIALOG_HEIGHT = 350
 -- ==============================================================================================
 -- VIRTUAL SCROLLING CONSTANTS
 -- ==============================================================================================
-controllerNpcTrader.ITEM_BATCH_SIZE = 30
+-- The list has only the row widgets that fit in it; scrolling paints other goods into the same rows
 controllerNpcTrader.ITEM_ROW_HEIGHT = 35 -- NpcTrade.qml delegate height
-controllerNpcTrader.SCROLL_THRESHOLD = 50
+controllerNpcTrader.LIST_PADDING = 3 -- .tradeListScroll: 2 above the rows, 1 below
+controllerNpcTrader.tradeSlots = {}
 
 -- ==============================================================================================
 -- DEFAULT CURRENCY

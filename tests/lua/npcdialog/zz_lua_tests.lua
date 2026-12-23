@@ -709,7 +709,9 @@ step(function()
         eq(frameRect().width, 600, 'frame')
         eq(C.isTradeOpen, true, 'open')
         eq(C.tradeMode, C.BUY, 'mode')
-        eq(C:findWidget('#tabBuy'):isOn(), false, 'no pressed look (official print)')
+        eq(C:findWidget('#tabBuy'):isOn(), true, 'Buy pressed')
+        eq(C:findWidget('#tabSell'):isOn(), false, 'Sell raised')
+        has(C:findWidget('#tabBuy'):getImageSource(), 'button-grey-down', 'pressed image')
         eq(C.selectedItem, nil, 'no selection (official print)')
         eq(C:findWidget('#amountInput'):getText(), '', 'Amount empty')
         eq(C:findWidget('#tradePriceValue'):getText(), '0', 'Price 0')
@@ -975,6 +977,9 @@ end)
 step(function()
     test('Sell tooltip follows the mode', function()
         eq(C:findWidget('#tabSell'):getTooltip(), tr('You are currently selling items to the NPC'), 'tooltip')
+        eq(C:findWidget('#tabSell'):isOn(), true, 'Sell pressed')
+        eq(C:findWidget('#tabBuy'):isOn(), false, 'Buy raised')
+        has(C:findWidget('#tabBuy'):getImageSource(), 'button-grey-up', 'raised image')
         eq(C:findWidget('#tabBuy'):getTooltip(), tr('Buy items from the NPC'), 'Buy tooltip')
     end)
     test('the selected good is highlighted (#585858)', function()
@@ -1162,6 +1167,88 @@ step(function()
 end)
 
 step(function()
+    parse(CLOSE_WINDOW)
+    if saved.npcTradeSettings2 then
+        g_settings.setNode('npcTrade', saved.npcTradeSettings2)
+    else
+        g_settings.remove('npcTrade')
+    end
+end)
+
+-- a trader with as many goods as The Lootmonger: the list keeps only the rows that fit in it
+local BIG = 1400
+step(function()
+    parse(talkPartners({ 0x40000001 }, BUTTONS))
+    local list = {}
+    for i = 1, BIG do list[i] = { Item.create(ROPE), string.format('good %04d', i), 1800, 0, i } end
+    C:onOpenNpcTrade(list)
+    C:onPlayerGoods(5000, {})
+end)
+
+step(function()
+    local function shownNames()
+        local names = {}
+        for _, row in ipairs(C:findWidget('#tradeListScroll'):getChildren()) do
+            if row:isVisible() then
+                names[#names + 1] = row:getChildByIndex(2):getChildById('nameLabel'):getText()
+            end
+        end
+        return names
+    end
+    test('1400 goods: few row widgets, the bar covers them all', function()
+        C:setSortBy('price')
+        local rows = C:findWidget('#tradeListScroll'):getChildCount()
+        assert(rows >= 7 and rows <= 30, 'rows: ' .. rows)
+        eq(#C.currentList, BIG, 'goods')
+        eq(shownNames()[1], 'good 0001', 'first')
+        eq(C:findWidget('#tradeListBar'):getMaximum(), BIG * 35 - (C.tradeListHeight - 3), 'range')
+    end)
+    test('scrolling paints the goods of that place and creates nothing', function()
+        local list, bar = C:findWidget('#tradeListScroll'), C:findWidget('#tradeListBar')
+        local rows = list:getChildCount()
+        bar:setValue(35 * 700)
+        eq(shownNames()[1], 'good 0701', 'middle')
+        eq(C:getRowItem(list:getChildByIndex(1)).name, 'good 0701', 'a click gets the good that is shown')
+        bar:setValue(35 * 700 + 10)
+        eq(list:getVirtualOffset().y, 10, 'smooth offset')
+        bar:setValue(bar:getMaximum())
+        local names = shownNames()
+        eq(names[#names], 'good 1400', 'last')
+        eq(list:getChildCount(), rows, 'same widgets')
+        list:onMouseWheel({ x = 0, y = 0 }, MouseWheelUp)
+        eq(bar:getValue(), bar:getMaximum() - 48, 'wheel')
+        local started = os.clock()
+        for i = 0, 1399 do bar:setValue(i * 35) end
+        local ms = (os.clock() - started) * 1000
+        g_logger.info(string.format('LUATEST INFO 1400 scrolls: %.0f ms', ms))
+        assert(ms < 7000, 'less than 5 ms each: ' .. ms)
+    end)
+    test('a search goes back to the top', function()
+        C:filterTradeList('good 13')
+        eq(C:findWidget('#tradeListBar'):getValue(), 0, 'top')
+        eq(shownNames()[1], 'good 1300', 'first found')
+        eq(#C.currentList, 100, 'found')
+        C:filterTradeList('good 1400')
+        eq(#shownNames(), 1, 'the other rows are hidden')
+        C:filterTradeList('')
+    end)
+    g_app.doScreenshot('wtest_npc_biglist.png')
+end)
+
+step(function()
+    local bar = C:findWidget('#tradeListBar')
+    bar:setValue(bar:getMaximum())
+end)
+
+step(function()
+    test('the end of the list is drawn above the frame', function()
+        local list, last = C:findWidget('#tradeListScroll'), nil
+        for _, row in ipairs(list:getChildren()) do
+            if row:isVisible() then last = row end
+        end
+        eq(last:getY() + last:getHeight(), list:getY() + list:getHeight() - 1, 'bottom')
+    end)
+    g_app.doScreenshot('wtest_npc_bigend.png')
     parse(CLOSE_WINDOW)
     if saved.npcTradeSettings2 then
         g_settings.setNode('npcTrade', saved.npcTradeSettings2)

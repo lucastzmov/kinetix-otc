@@ -81,8 +81,6 @@ function controllerNpcTrader:onOpenNpcTrade(items, currencyId, currencyName)
 
         controllerNpcTrader.tradeMode = initialMode
         controllerNpcTrader.searchText = ""
-        controllerNpcTrader.itemBatchSize = controllerNpcTrader.ITEM_BATCH_SIZE
-        controllerNpcTrader.loadedItems = 0
         controllerNpcTrader.currentList = {}
 
         -- the trade options are kept between sessions (g_settings 'npcTrade')
@@ -102,8 +100,8 @@ function controllerNpcTrader:setTradeMode(mode)
     self.tradeMode = mode
     self.selectedItem = nil
 
-    -- Buy / Sell are a ButtonGroup, but the official print shows both raised: the mode is only
-    -- told by the tooltips. Nothing is selected when the list opens or the mode changes (print:
+    -- The button of the current mode stays pressed (*on in the template). The official print shows both
+    -- raised; this is a wanted difference, players could not tell the mode. Nothing is selected when the list opens or the mode changes (print:
     -- empty preview, empty Amount, Price 0). client.exe 15.40: switchToBuyItems / switchToSellItems call
     -- FUN_1404524d0(this, 0, 0), selectedTypeId 0, so Sell also opens with nothing selected.
     self:updateListSource()
@@ -117,10 +115,7 @@ function controllerNpcTrader:onTradeTabClick(mode)
         input:setText("")
     end
     self.searchText = ""
-    local list = self:findWidget("#tradeListScroll")
-    if list and list.setVirtualOffset then
-        list:setVirtualOffset({ x = 0, y = 0 })
-    end
+    self:scrollTradeListToTop()
     self:setTradeMode(mode)
 end
 
@@ -133,95 +128,124 @@ function controllerNpcTrader:updateListSource()
     self:filterTradeList(self.searchText or "")
 end
 
-function controllerNpcTrader:loadNextBatch()
-    if not self.currentList then
-        return
-    end
-
-    local total = #self.currentList
-    local current = self.loadedItems
-    if current >= total then
-        return
-    end
-
-    local limit = math.min(total, current + self.itemBatchSize)
-    for i = current + 1, limit do
-        table.insert(self.tradeItems, self.currentList[i])
-    end
-    self.loadedItems = limit
+-- height of the rows area (the frame and the padding of the list left out)
+function controllerNpcTrader:getTradeViewportHeight()
+    return math.max(0, (self.tradeListHeight or 0) - controllerNpcTrader.LIST_PADDING)
 end
 
-function controllerNpcTrader:onTradeScroll(widget, offset)
-    if self.loadedItems >= #self.currentList then
+-- The list creates one widget per visible row, not per good: a trader can have more than 1300 goods, and
+-- widgets for all of them stopped the client on every scroll. Slots are only added (a taller window).
+function controllerNpcTrader:ensureTradeSlots()
+    local needed = math.ceil(self:getTradeViewportHeight() / controllerNpcTrader.ITEM_ROW_HEIGHT) + 1
+    while #self.tradeSlots < needed do
+        table.insert(self.tradeSlots, {})
+    end
+end
+
+-- Range of the scroll bar for the current list; it also clamps a position past the end
+function controllerNpcTrader:updateTradeList()
+    self:ensureTradeSlots()
+    local bar = self:findWidget("#tradeListBar")
+    if bar then
+        local content = #(self.currentList or {}) * controllerNpcTrader.ITEM_ROW_HEIGHT
+        bar:setMaximum(math.max(0, content - self:getTradeViewportHeight()))
+    end
+    self:paintTradeRows()
+end
+
+function controllerNpcTrader:scrollTradeListToTop()
+    local bar = self:findWidget("#tradeListBar")
+    if bar then
+        bar:setValue(0)
+    end
+end
+
+-- The good a row shows now (rows are reused while scrolling), nil for an empty row
+function controllerNpcTrader:getRowItem(child)
+    return child.tradeItem
+end
+
+-- The row widgets were created: connect them once
+function controllerNpcTrader:onTradeListRendered()
+    local list = self:findWidget("#tradeListScroll")
+    local bar = self:findWidget("#tradeListBar")
+    if not list or not bar then
+        return
+    end
+    if not list.npcTradeBound then
+        list.npcTradeBound = true
+        bar.pixelsScroll = true
+        connect(bar, {
+            onValueChange = function()
+                self:paintTradeRows()
+            end
+        })
+        list.onMouseWheel = function(_, mousePos, mouseWheel)
+            return bar:onMouseWheel(mousePos, mouseWheel)
+        end
+        list.onGeometryChange = function(widget)
+            -- not inside the layout pass that resized it
+            addEvent(function()
+                if not widget:isDestroyed() and self.isTradeOpen then
+                    self:updateTradeList()
+                end
+            end)
+        end
+    end
+    for _, child in ipairs(list:getChildren()) do
+        if not child.tradeRowBound then
+            child.tradeRowBound = true
+            child.onMouseRelease = function(widget, mousePos, mouseButton)
+                local item = self:getRowItem(widget)
+                return item ~= nil and self:onTradeItemMouseRelease(item, widget, mousePos, mouseButton)
+            end
+        end
+    end
+    self:updateTradeList()
+end
+
+-- Writes the goods of the scroll position into the rows
+function controllerNpcTrader:paintTradeRows()
+    local list = self:findWidget("#tradeListScroll")
+    local bar = self:findWidget("#tradeListBar")
+    if not list or not bar then
         return
     end
     local rowHeight = controllerNpcTrader.ITEM_ROW_HEIGHT
-    local contentHeight = self.loadedItems * rowHeight
-    local viewportHeight = widget:getHeight()
-    local maxScroll = math.max(0, contentHeight - viewportHeight)
-    local value = offset.y
-    if value >= maxScroll - controllerNpcTrader.SCROLL_THRESHOLD then
-        self:loadNextBatch()
-    end
-end
-
--- The reactive *for engine repaints each row's data in place via __for_values on
--- reorder but never physically moves widgets (watchlist.lua: "no move callbacks"),
--- and the one-shot *trade-item attribute is not re-evaluated. So child.tradeItem
--- goes stale once the sell list re-sorts and the row shown no longer matches the
--- one clicked. The live item is always __for_values[1]; child.tradeItem is a fallback.
-function controllerNpcTrader:getRowItem(child)
-    return (child.__for_values and child.__for_values[1]) or child.tradeItem
-end
-
-function controllerNpcTrader:onTradeListRendered()
-    local list = self:findWidget("#tradeListScroll")
-    if list then
-        if not list.onScrollEventConnected then
-            list.onScrollChange = function(widget, offset)
-                self:onTradeScroll(widget, offset)
-            end
-            list.onScrollEventConnected = true
-        end
-        for i = 1, list:getChildCount() do
-            local child = list:getChildByIndex(i)
-            local item = self:getRowItem(child)
+    local offset = bar:getValue()
+    local first = math.floor(offset / rowHeight)
+    for i, child in ipairs(list:getChildren()) do
+        local item = self.currentList and self.currentList[first + i]
+        if child.tradeItem ~= item or child.tradeItem == nil then
+            child.tradeItem = item
+            child:setVisible(item ~= nil)
             if item then
-                -- canBeTraded: the TibiaText colour (#C0C0C0 on the official print), otherwise "Disabled" (grey3)
-                local canTrade = self:canTradeItem(item)
-                local color = canTrade and '#c0c0c0' or '#707070'
-                local infoBlock = child:getChildByIndex(2)
-                if infoBlock then
-                    local nameLabel = infoBlock:getChildById("nameLabel")
-                    local infoLabel = infoBlock:getChildById("infoLabel")
-                    if nameLabel then
-                        nameLabel:setColor(color)
-                    end
-                    if infoLabel then
-                        infoLabel:setColor(color)
-                    end
-                end
-
-                child.onMouseRelease = function(widget, mousePos, mouseButton)
-                    -- resolve live at click time: the row may have been repainted
-                    -- to a different item since this handler was bound.
-                    self:onTradeItemMouseRelease(self:getRowItem(widget), widget, mousePos, mouseButton)
-                end
+                child:getChildByIndex(1):setItem(item.ptr)
+                local info = child:getChildByIndex(2)
+                info:getChildById("nameLabel"):setText(self:elideText(item.name))
+                info:getChildById("infoLabel"):setText(self:elideText(self:formatPriceAndWeight(item)))
             end
         end
-        self:refreshRowHighlight()
+        if item then
+            -- canBeTraded: the TibiaText colour (#C0C0C0 on the official print), otherwise "Disabled" (grey3)
+            local color = self:canTradeItem(item) and '#c0c0c0' or '#707070'
+            local info = child:getChildByIndex(2)
+            info:getChildById("nameLabel"):setColor(color)
+            info:getChildById("infoLabel"):setColor(color)
+        end
     end
+    list:setVirtualOffset({ x = 0, y = offset - first * rowHeight })
+    self:refreshRowHighlight()
 end
 
--- tableViewSelectionColor (#585858) on the selected good only; rows are recycled, so this runs
--- after every render and every selection
+-- tableViewSelectionColor (#585858) on the selected good only; rows are reused, so this runs
+-- after every paint and every selection
 function controllerNpcTrader:refreshRowHighlight()
     local list = self:findWidget("#tradeListScroll")
     if not list then
         return
     end
-    for i = 1, list:getChildCount() do
-        local child = list:getChildByIndex(i)
+    for _, child in ipairs(list:getChildren()) do
         local selected = self.selectedItem ~= nil and self:getRowItem(child) == self.selectedItem
         child:setBackgroundColor(selected and '#585858' or 'alpha')
     end
@@ -888,6 +912,9 @@ function controllerNpcTrader:getSellQuantity(itemPtr)
     local subType = itemPtr:getSubType()
     local key = id .. "_" .. subType
     local inventoryTotal = self.playerItems and self.playerItems[key] or 0
+    if inventoryTotal == 0 then
+        return 0
+    end
 
     local player = g_game.getLocalPlayer()
     if self.ignoreEquipped and player then
@@ -913,7 +940,7 @@ end
 -- repaints the grey / white colour of the rows after a change of money, capacity or goods
 function controllerNpcTrader:refreshTradeRows()
     if self.ui and self.isTradeOpen then
-        self:onTradeListRendered()
+        self:paintTradeRows()
     end
 end
 
@@ -1050,6 +1077,9 @@ function controllerNpcTrader:filterTradeList(searchText)
         return
     end
 
+    if searchText ~= self.searchText then
+        self:scrollTradeListToTop()
+    end
     self.searchText = searchText
     local lowerSearch = searchText:lower()
     local filteredItems = {}
@@ -1069,9 +1099,7 @@ function controllerNpcTrader:filterTradeList(searchText)
     self:sortTradeItems(filteredItems)
 
     self.currentList = filteredItems
-    self.tradeItems = {}
-    self.loadedItems = 0
-    self:loadNextBatch()
+    self:updateTradeList()
 
     if #self.currentList > 0 then
         local found = false

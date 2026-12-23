@@ -85,7 +85,7 @@
     /* official print: frame 180 wide over the whole slot height, 1 px of background between the border
        and the first row. The border is drawn inside the padding, so the top needs 2; padding adds to the
        size (width 178 + 1 + 1 = 180, height h - 3 + 2 + 1 = h) */
-    .tradeListScroll { background-color: $tableview-background; overflow: scroll; padding: 2 1 1 1; }
+    .tradeListScroll { background-color: $tableview-background; overflow: hidden; padding: 2 1 1 1; }
     .tradeListItem { height: 35; width: 100%; padding: 0; }
     /* the selected row gets #585858 (tableViewSelectionColor) from refreshRowHighlight; no :focus
        colour: the list gives focus to a row by itself, and the official list shows no highlight
@@ -113,7 +113,6 @@
 
 <script type="text">
     self.isTradeOpen = false;
-    self.tradeItems = {};
     self.selectedItem = nil;
     self.amount = 1;
     self.totalPrice = 0;
@@ -173,26 +172,29 @@
                 <div class="tradeSlot" placement="top-right" width="43" height="16">
                     <button id="tabBuy" class="tradeTab" placement="top-left" *width="43" *height="16" *text="tr('Buy')"
                         *tooltip="self.tradeMode == self.BUY and tr('You are currently buying items from the NPC') or tr('Buy items from the NPC')"
-                        onclick="self:onTradeTabClick(self.BUY)"></button>
+                        *on="self.tradeMode == self.BUY" onclick="self:onTradeTabClick(self.BUY)"></button>
                 </div>
                 <div class="tradeSlot" placement="top-right" *margin-top="18" width="43" height="16">
                     <button id="tabSell" class="tradeTab" placement="top-left" *width="43" *height="16" *text="tr('Sell')"
                         *tooltip="self.tradeMode == self.SELL and tr('You are currently selling items to the NPC') or tr('Sell items to the NPC')"
-                        onclick="self:onTradeTabClick(self.SELL)"></button>
+                        *on="self.tradeMode == self.SELL" onclick="self:onTradeTabClick(self.SELL)"></button>
                 </div>
             </div>
 
             <div id="tradeListSlot" class="tradeSlot" placement="top-left" *margin-top="39" width="180" *height="self.tradeListHeight">
                 <div id="tradeListScroll" class="tradeListScroll frame1Down" placement="top-left" layout="type: verticalBox"
                     *width="178" *height="self.tradeListHeight - 3">
-                    <div *for="local item in self.tradeItems" *for-finished="self:onTradeListRendered()" class="tradeListItem flex"
-                        *trade-item="item">
-                        <UIItem class="tradeRowItem item" *item="item.ptr" />
+                    <!-- one row per visible line, filled by paintTradeRows: no watched attribute here -->
+                    <div *for="local slot in self.tradeSlots" *for-finished="self:onTradeListRendered()" class="tradeListItem flex">
+                        <UIItem class="tradeRowItem item" />
                         <div class="itemInfoBlock">
-                            <label id="nameLabel" class="tradeItemName tradeText" *text="self:elideText(item.name)"></label>
-                            <label id="infoLabel" class="tradeItemInfo tradeText" *text="self:elideText(self:formatPriceAndWeight(item))"></label>
+                            <label id="nameLabel" class="tradeItemName tradeText"></label>
+                            <label id="infoLabel" class="tradeItemInfo tradeText"></label>
                         </div>
                     </div>
+                </div>
+                <div class="tradeSlot" placement="top-right" *margin-top="1" *margin-right="1" width="12" *height="self.tradeListHeight - 2">
+                    <VerticalScrollBar id="tradeListBar" placement="top-left" *width="12" *height="self.tradeListHeight - 2" minimum="0" maximum="0" step="48" />
                 </div>
             </div>
 

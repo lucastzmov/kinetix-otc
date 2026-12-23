@@ -133,7 +133,6 @@ function controllerNpcTrader:resetTradeState()
     controllerNpcTrader.playerItems = {}
     controllerNpcTrader.playerMoney = nil
     controllerNpcTrader.selectedItem = nil
-    controllerNpcTrader.tradeItems = {}
     controllerNpcTrader.currentList = {}
     controllerNpcTrader.allTradeItems = {}
 end
