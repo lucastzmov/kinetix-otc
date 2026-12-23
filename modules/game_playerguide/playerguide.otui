@@ -81,7 +81,6 @@ MiniWindow
         height: 45
         text-wrap: true
         text-elide: false
-        font: $font-default
 
         TibiaRectangleHighlight
 
@@ -156,7 +155,6 @@ MiniWindow
       margin-right: 5
       margin-top: 10
       text-wrap: true
-      font: $font-default
       visible: false
       @onClick: modules.game_playerguide.showLatestUnlockedEntry()
 
