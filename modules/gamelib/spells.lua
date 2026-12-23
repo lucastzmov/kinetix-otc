@@ -337,6 +337,13 @@ SpellRunesData = {
     [21352] = {id = 7, group = 1, name = 'lightest missile rune', exhaustion = 2000}
 }
 
+-- the functions below read group as {[groupId] = cooldown}, like the spells; a number here broke the multi-action
+for _, rune in pairs(SpellRunesData) do
+    if type(rune.group) == 'number' then
+        rune.group = {[rune.group] = rune.exhaustion}
+    end
+end
+
 Spells = {}
 
 -- translated text of a group id ('' when unknown)
