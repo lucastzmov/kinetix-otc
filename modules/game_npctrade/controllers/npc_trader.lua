@@ -175,6 +175,7 @@ function controllerNpcTrader:onTradeListRendered()
     if not list.npcTradeBound then
         list.npcTradeBound = true
         bar.pixelsScroll = true
+        bar:setIncrementStep(controllerNpcTrader.ITEM_ROW_HEIGHT) -- an arrow moves one good
         connect(bar, {
             onValueChange = function()
                 self:paintTradeRows()
