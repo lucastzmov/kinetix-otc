@@ -75,6 +75,7 @@ private:
 
     std::deque<Message> m_messages;
     std::string m_name;
+    std::string m_header;
     Otc::MessageMode m_mode{ Otc::MessageNone };
     Color m_color{ Color::white };
     CachedText m_cachedText;

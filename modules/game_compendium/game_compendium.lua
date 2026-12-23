@@ -613,8 +613,13 @@ local function requestRemoteNews()
         end
 
         local status, remoteNews = pcall(json.decode, jsonPart)
-        if not status or not isValidNewsData(remoteNews) or #remoteNews.gamenews == 0 then
+        if not status or not isValidNewsData(remoteNews) then
             g_logger.warning("[Compendium] News response has an invalid format")
+            return
+        end
+
+        -- a server without news keeps the ones that come with the client
+        if #remoteNews.gamenews == 0 then
             return
         end
 

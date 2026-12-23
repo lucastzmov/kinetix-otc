@@ -59,6 +59,31 @@ void StaticText::drawText(const Point& dest, const Rect& parentRect)
 void StaticText::setText(const std::string_view text) { m_cachedText.setText(text); }
 void StaticText::setFont(const std::string_view fontName) { m_cachedText.setFont(g_fonts.getFont(fontName)); }
 
+// "Name says:" in the language of the client (Lua tr); the English text when there is no translation
+static std::string speechHeader(const Otc::MessageMode mode, const std::string& name)
+{
+    const char* format;
+    switch (mode) {
+        case Otc::MessageSay:
+        case Otc::MessageNpcFrom:
+        case Otc::MessageNpcFromStartBlock:
+            format = "%s says:";
+            break;
+        case Otc::MessageWhisper:
+            format = "%s whispers:";
+            break;
+        case Otc::MessageYell:
+            format = "%s yells:";
+            break;
+        case Otc::MessageSpell: // client.exe 15.40: speech volume 4, "%1 casts:", in yellow
+            format = "%s casts:";
+            break;
+        default:
+            return {};
+    }
+    return g_lua.callGlobalField<std::string>("_G", "tr", format, name) + "\n";
+}
+
 bool StaticText::addMessage(const std::string_view name, const Otc::MessageMode mode, const std::string_view text)
 {
     //TODO: this could be moved to lua
@@ -66,6 +91,8 @@ bool StaticText::addMessage(const std::string_view name, const Otc::MessageMode 
     if (m_messages.empty()) {
         m_name = name;
         m_mode = mode;
+        // kept, because compose() also runs outside the Lua thread when an old message expires
+        m_header = speechHeader(m_mode, m_name);
     }
     // check if we can really own the message
     else if (m_name != name || m_mode != mode) {
@@ -132,12 +159,6 @@ void StaticText::scheduleUpdate()
     }, delay);
 }
 
-// "Name says:" in the language of the client (Lua tr); the English text when there is no translation
-static std::string speechHeader(const char* format, const std::string& name)
-{
-    return g_lua.callGlobalField<std::string>("_G", "tr", format, name) + "\n";
-}
-
 void StaticText::compose()
 {
     static constexpr Color
@@ -146,25 +167,20 @@ void StaticText::compose()
         MESSAGE_COLOR3(96, 248, 248);
 
     //TODO: this could be moved to lua
-    std::string text;
+    std::string text = m_header;
 
     if (m_mode == Otc::MessageSay) {
-        text += speechHeader("%s says:", m_name);
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageWhisper) {
-        text += speechHeader("%s whispers:", m_name);
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageYell) {
-        text += speechHeader("%s yells:", m_name);
         m_color = MESSAGE_COLOR1;
-    } else if (m_mode == Otc::MessageSpell) { // client.exe 15.40: speech volume 4, "%1 casts:", in yellow
-        text += speechHeader("%s casts:", m_name);
+    } else if (m_mode == Otc::MessageSpell) {
         m_color = MESSAGE_COLOR1;
     } else if (m_mode == Otc::MessageMonsterSay || m_mode == Otc::MessageMonsterYell || m_mode == Otc::MessagePotion
                || m_mode == Otc::MessageBarkLow || m_mode == Otc::MessageBarkLoud || m_mode == Otc::MessageBarkLogged) {
         m_color = MESSAGE_COLOR2;
     } else if (m_mode == Otc::MessageNpcFrom || m_mode == Otc::MessageNpcFromStartBlock) {
-        text += speechHeader("%s says:", m_name);
         m_color = MESSAGE_COLOR3;
     } else {
         g_logger.warning("Unknown speak type: {}", static_cast<uint8_t>(m_mode));
