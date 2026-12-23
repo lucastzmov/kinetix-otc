@@ -1,9 +1,0 @@
-Module
-  name: game_huntfinder
-  description: Hunt Finder do Ravyria (lista de hunts e bosses, com teleporte)
-  author: Ravyria
-  sandboxed: true
-  autoload: true
-  scripts: [ game_huntfinder ]
-  @onLoad: huntFinderController:init()
-  @onUnload: huntFinderController:terminate()
