@@ -528,11 +528,10 @@ function updateButtonState(button)
     end
 
     button:recursiveGetChildById('activeSpell'):setVisible(false)
-    if button.cache.isSpell then
+    if button.cache.isSpell and button.cache.spellData then
         setupButtonTooltip(button, false)
         button.item.text.gray:setVisible(not playerCanUseSpell(button.cache.spellData))
-        local spellId = 0
-        button:recursiveGetChildById('activeSpell'):setVisible(button.cache.spellData.id == spellId)
+        button:recursiveGetChildById('activeSpell'):setVisible(activeStances[button.cache.spellData.id] == true)
     elseif button.cache.itemId ~= 0 then
         local tier = 0
         tier = button.cache.upgradeTier

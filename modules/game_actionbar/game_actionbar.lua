@@ -52,6 +52,9 @@ dragButton = nil
 dragItem = nil
 gameRootPanel = nil
 lastHighlightWidget = nil
+-- spell ids of the active stances, with the active spell border on their buttons: [spellId] = true
+activeStances = {}
+local OPCODE_ACTIVE_STANCES = 231 -- extended opcode (EXTENSION of our server): "304,312"
 -- @ boolean
 isLoaded = false
 local areEventsConnected = false
@@ -338,6 +341,18 @@ local function cleanupMultiActionState()
     end
 end
 
+local function onActiveStances(_, _, buffer)
+    activeStances = {}
+    for id in buffer:gmatch('%d+') do
+        activeStances[tonumber(id)] = true
+    end
+    for _, actionbar in pairs(activeActionBars) do
+        for _, button in pairs(actionbar.tabBar:getChildren()) do
+            updateButtonState(button)
+        end
+    end
+end
+
 --- Initializes the action bar controller
 function ActionBarController:onInit()
     g_ui.importStyle("otui/actionbutton.otui")
@@ -347,10 +362,12 @@ function ActionBarController:onInit()
     -- always on, also without visible bars: the spells learnt meanwhile are not new later
     connect(g_game, { onUnlockedSpells = onAutoInsertUnlockedSpells })
     connect(LocalPlayer, { onLevelChange = onAutoInsertLevelChange })
+    ProtocolGame.registerExtendedOpcode(OPCODE_ACTIVE_STANCES, onActiveStances)
 end
 
 --- Handles termination event
 function ActionBarController:onTerminate()
+    ProtocolGame.unregisterExtendedOpcode(OPCODE_ACTIVE_STANCES)
     disconnect(g_game, { onUnlockedSpells = onAutoInsertUnlockedSpells })
     disconnect(LocalPlayer, { onLevelChange = onAutoInsertLevelChange })
     resetAutoInsertSpells()
@@ -407,6 +424,7 @@ end
 
 function ActionBarController:onGameEnd()
     isLoaded = false
+    activeStances = {}
     resetAutoInsertSpells()
     cleanupMultiActionState()
     spellGroupCooldownCache = {}
