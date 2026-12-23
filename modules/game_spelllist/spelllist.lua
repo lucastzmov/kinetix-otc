@@ -252,6 +252,9 @@ end
 
 local showFilterMenu
 
+-- smaller than $font-default; the detail panel uses the same one (spelllist.otui)
+local LIST_FONT = 'Verdana-10px-antialiased'
+
 local function createRows()
     list:destroyChildren()
     local names = {}
@@ -265,6 +268,8 @@ local function createRows()
         -- TibiaSpellListRow (data/styles/components/spelllistrow.otui)
         local row = g_ui.createWidget('TibiaSpellListRow', list)
         row:setId(name)
+        row:getChildById('name'):setFont(LIST_FONT)
+        row:getChildById('words'):setFont(LIST_FONT)
         row:setSpell(name, info.words, SpelllistSettings[PROFILE].iconFile,
             Spells.getImageClip(tonumber(info.clientId), PROFILE))
         makeDraggable(row, info)

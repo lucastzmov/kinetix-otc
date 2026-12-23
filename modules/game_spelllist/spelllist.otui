@@ -8,6 +8,7 @@ SpellListInfo < UIWidget
   // caption: TibiaText "Dialog"; value: TibiaText "Default" (SpellList.qml)
   TibiaText
     id: caption
+    font: Verdana-10px-antialiased
     anchors.top: parent.top
     anchors.left: parent.left
     width: 78
@@ -16,6 +17,7 @@ SpellListInfo < UIWidget
 
   TibiaTextDefault
     id: value
+    font: Verdana-10px-antialiased
     anchors.top: parent.top
     anchors.left: caption.right
     anchors.right: parent.right
@@ -105,6 +107,7 @@ SpellListWindow < MiniWindow
 
       TibiaTextDefault
         id: name
+        font: Verdana-10px-antialiased
         height: 12
         margin-top: 1
         text-align: center
@@ -116,6 +119,7 @@ SpellListWindow < MiniWindow
 
         TibiaTextDefault
           id: value2
+          font: Verdana-10px-antialiased
           anchors.top: parent.top
           anchors.left: caption.right
           anchors.right: parent.right
