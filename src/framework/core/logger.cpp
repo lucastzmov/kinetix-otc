@@ -39,6 +39,8 @@
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
+#include <filesystem>
+
 #ifdef FRAMEWORK_GRAPHICS
 #include <framework/platform/platformwindow.h>
 #endif
@@ -128,6 +130,21 @@ namespace
     {
         static std::shared_ptr<spdlog::sinks::sink> s_fileSink;
         return s_fileSink;
+    }
+
+    // the log starts empty at each start: the one of the last session stays beside it, as otclient.previous.log.
+    // It may fail (another client has the file open), and then there is no copy.
+    void keepPreviousLog(const std::string& file)
+    {
+        const std::filesystem::path current{ file };
+        std::error_code error;
+        const auto size = std::filesystem::file_size(current, error);
+        if (error || size == 0)
+            return;
+
+        auto previous = current;
+        previous.replace_extension(".previous" + current.extension().string());
+        std::filesystem::copy_file(current, previous, std::filesystem::copy_options::overwrite_existing, error);
     }
 }
 
@@ -247,6 +264,8 @@ void Logger::setLogFile(const std::string_view file)
         });
         return;
     }
+
+    keepPreviousLog(stdext::utf8_to_latin1(file));
 
     auto& spdLogger = getSpdLogger();
     if (spdLogger) {
