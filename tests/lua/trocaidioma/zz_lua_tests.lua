@@ -151,7 +151,7 @@ local function stageSteps(own, other)
         function()
             compare(own .. ' to ' .. other .. ' and back', dump(), state[own])
             for _ = 1, 10 do change(other) change(own) end
-            for _, name in ipairs({ 'es', 'de', 'pl', other, own }) do change(name) end
+            for _, name in ipairs({ 'es', 'de', 'pl', 'sv', other, own }) do change(name) end
         end,
         WAIT,
         function() compare('ten more changes and a turn by every language, back to ' .. own, dump(), state[own]) end,

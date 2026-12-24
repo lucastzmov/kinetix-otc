@@ -44,7 +44,7 @@ local stages = {
         end,
         function() press() end,
         function()
-            test('open: the four other languages, below the select', function()
+            test('open: the five other languages, below the select', function()
                 assert(menu(), 'list not open')
                 eq(select():isOn(), true, 'select on')
                 local names = {}
@@ -52,7 +52,7 @@ local stages = {
                     names[#names + 1] = entry.flag:getImageSource():match('(%a+)%.?p?n?g?$')
                     assert(entry:getTextSize().width + entry:getTextOffset().x < entry:getWidth(), 'text cut')
                 end
-                eq(table.concat(names, ','), 'de,en,es,pl', 'languages')
+                eq(table.concat(names, ','), 'de,en,es,pl,sv', 'languages')
                 eq(menu():getY(), select():getY() + select():getHeight(), 'top')
             end)
             shot('open')
