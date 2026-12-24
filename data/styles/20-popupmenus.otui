@@ -61,4 +61,6 @@ StatusBarMenu < PopupMenu
 StatusBarMenuButton < PopupMenuButton
   text-offset: 2 0
 
+StatusBarMenuShortcutLabel < PopupMenuShortcutLabel
+
 StatusBarMenuCheckBox < PopupMenuCheckBox

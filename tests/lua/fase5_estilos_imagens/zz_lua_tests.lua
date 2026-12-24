@@ -111,7 +111,7 @@ local KEPT_STYLES = {
     'MoveableTabBar', 'MoveableTabBarPanel', 'MoveableTabBarButton', 'TabBar', 'TabBarPanel', 'TabBarButton',
     'TabBarQtVertical', 'TabBarQtVerticalPanel', 'TabBarQtVerticalButton',
     'PopupMenu', 'PopupMenuButton', 'PopupMenuShortcutLabel', 'PopupMenuCheckBox', 'PopupScrollMenuShortcutLabel',
-    'GameMenu', 'GameMenuButton', 'GameMenuShortcutLabel', 'StatusBarMenu', 'StatusBarMenuButton',
+    'GameMenu', 'GameMenuButton', 'GameMenuShortcutLabel', 'StatusBarMenu', 'StatusBarMenuButton', 'StatusBarMenuShortcutLabel',
     'StatusBarMenuCheckBox', 'TibiaContextMenuSeparator',
     'StatsBarDarkBackground', 'StatsBarNoBackground', 'StatsHorizontalBarGrade', 'StatsVerticalLeftBarGrade',
     'StatsBarUp', 'InvManaBar',
