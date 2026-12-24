@@ -63,11 +63,11 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 
 - [x] Weapon Proficiency: um perk não escolhido volta a aceitar o clique (`8ce749c6`)
 - [x] Chat: o menu abre quando há texto selecionado (`f38b7086`)
-- [x] Novidades do repositório original trazidas para a nossa `main` (`05bbc255`)
+- [x] Novidades do repositório original trazidas para a nossa `main` (`05bbc25`)
 
 ### 23/12/2026
 
-- [x] Exercise weapons: o client mira no dummy, e não na borda do chão (`007e50dc`)
+- [x] Exercise weapons: o client mira no dummy, e não na borda do chão (`007e50d`)
 - [x] Trade do NPC: a seta anda um item por clique (`8193551`)
 - [x] Trade do NPC: a lista mantém só as linhas visíveis (`0659a37`)
 - [x] Reward Chest abre com o botão direito (`f61d02d`)
