@@ -697,6 +697,13 @@ ThingPtr Tile::getTopMultiUseThing()
         }
     }
 
+    // a ground border is only the target when nothing else is there: an exercise dummy on a
+    // tile with a border must receive the use, not the border below it
+    for (const auto& thing : m_things) {
+        if (!thing->isGround() && !thing->isGroundBorder() && !thing->isOnTop())
+            return thing;
+    }
+
     for (const auto& thing : m_things) {
         if (!thing->isGround() && !thing->isOnTop())
             return thing;
