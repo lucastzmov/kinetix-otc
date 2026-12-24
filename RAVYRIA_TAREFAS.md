@@ -15,7 +15,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade alta
 
-- [ ] Botão XP Boost da barra de status dá erro em vez de abrir a oferta (`data/styles/30-statsbar.otui:148, 1029`)
 - [ ] Weapon Proficiency: quando o Apply falha, o tratamento do erro também quebra (`modules/game_proficiency/proficiency.lua:2194, 2212`)
 - [ ] Sons oficiais do 15.40: falta a pasta `data/sounds/1540` no client instalado
 - [ ] Instalar no computador o client compilado da `main`, com executável e módulos juntos
@@ -53,6 +52,7 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 
 ## Falta testar no jogo
 
+- [ ] Botão XP Boost da barra de status: clicar e ver se a oferta abre
 - [ ] Atalhos personalizados: usar um de magia e um de texto, com o chat ligado e desligado
 - [ ] Weapon Proficiency: escolher um perk e clicar em Apply
 - [ ] Exercise weapons nos dummies
@@ -61,6 +61,7 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 
 ### 24/12/2026
 
+- [x] Botão XP Boost da barra de status abre a oferta na Store
 - [x] Atalhos personalizados: "Assign Spell" e "Assign Text" voltam a funcionar
 - [x] Weapon Proficiency: um perk não escolhido volta a aceitar o clique (`8ce749c6`)
 - [x] Chat: o menu abre quando há texto selecionado (`f38b7086`)

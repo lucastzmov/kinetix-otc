@@ -143,9 +143,8 @@ TopStatsSkillElement < UIWidget
     margin-left: 2
     cursor: pointinghand
     @onClick: |
-      if modules.game_store and modules.game_store.toggle then
-        modules.game_store.toggle()
-        g_game.sendRequestStorePremiumBoost()
+      if modules.game_store and modules.game_store.openCategoryLink then
+        modules.game_store.openCategoryLink(StoreCategoryLink.XpBoost)
       end
     $pressed:
       size: 76 14
@@ -1024,9 +1023,8 @@ BottomStatsSkillElement < UIWidget
     anchors.verticalCenter: levelBottom.verticalCenter
     margin-left: 2
     @onClick: |
-      if modules.game_store and modules.game_store.toggle then
-        modules.game_store.toggle()
-        g_game.sendRequestStorePremiumBoost()
+      if modules.game_store and modules.game_store.openCategoryLink then
+        modules.game_store.openCategoryLink(StoreCategoryLink.XpBoost)
       end
 
 TopStatsBarLargeOnBottom < UIWidget
