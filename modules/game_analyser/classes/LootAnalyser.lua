@@ -136,16 +136,18 @@ function LootAnalyser:reset()
 	LootAnalyser:updateWindow(true)
 end
 
+-- the coins have a fixed value; the others, the same value as the item frames: own value > chosen source (Market/NPC) >
+-- NPC
+local COIN_VALUES = { [3031] = 1, [3035] = 100, [3043] = 10000 }
+local function getItemPrice(itemId)
+	return COIN_VALUES[itemId] or ItemsDatabase.getLootValue(itemId) or 0
+end
+
 function LootAnalyser:updateBasePriceFromLootedItems(itemId, newPriceValue)
 	local itemInfo = self.lootedItems[itemId]
 	if itemInfo then
 		if not newPriceValue then
-			-- in case we dont have the value already
-			-- lets create a dummy item just to retrieve
-			-- the price value
-			local itemPtr = Item.create(itemId, 1)
-			newPriceValue = itemPtr:getPriceValue()
-			itemPtr = nil
+			newPriceValue = getItemPrice(itemId)
 		end
 
 		if itemInfo.basePrice ~= newPriceValue then
@@ -296,21 +298,7 @@ function LootAnalyser:addLootedItems(item, name)
 	end
 
 	local count = item:getCount()
-	
-	-- Special handling for coins - they have fixed inherent values
-	local price = 0
-	if itemId == 3031 then  -- Gold coin
-		price = 1
-	elseif itemId == 3035 then  -- Platinum coin (worth 100 gold)
-		price = 100
-	elseif itemId == 3043 then  -- Crystal coin (worth 10,000 gold)
-		price = 10000
-	else
-		-- same value as the item frames: own value > chosen source (Market/NPC) > NPC
-		price = ItemsDatabase.getLootValue(itemId)
-	end
-	
-	itemInfo.basePrice = price
+	itemInfo.basePrice = getItemPrice(itemId)
 	itemInfo.count = itemInfo.count + count
 
 	-- update balance
