@@ -523,11 +523,11 @@ function ApiJson.saveData()
     end)
 
     if not status then
-        return onError("Error while saving general options settings. Data won't be saved. Details: " .. result)
+        return g_logger.error("[ActionBar] Error while saving general options settings. Data won't be saved. Details: " .. tostring(result))
     end
 
     if result:len() > 100 * 1024 * 1024 then
-        return onError("Something went wrong, file is above 100MB, won't be saved")
+        return g_logger.error("[ActionBar] Something went wrong, file is above 100MB, won't be saved")
     end
 
     if not g_resources.directoryExists("/settings/") then

@@ -15,7 +15,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade média
 
-- [ ] Action bar: se salvar falhar, o tratamento do erro também quebra (`modules/game_actionbar/logics/ApiJson.lua:526, 530`)
 - [ ] O log de erros é apagado toda vez que o client abre
 - [ ] Rodar as suítes de `tests/lua` no CI, que hoje só compila e confere a sintaxe
 
@@ -60,6 +59,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Action bar: se salvar falhar, o erro vai para o log
 - [x] Loot Analyser: item que chega sem preço usa o valor da moeda ou do NPC
 - [x] Boss Cooldowns: Esc sai da busca
 - [x] Trocar de perfil com o personagem online salva o perfil do personagem e atualiza o bot
