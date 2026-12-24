@@ -31,7 +31,6 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 - [ ] A seta das abas do chat continua visível depois que todas as abas cabem
 - [ ] O slot do container não fica marcado ao arrastar um item por cima
 - [ ] O título da janela Unjustified Points fica em inglês com o client em português
-- [ ] As opções de escala mostram números como "1.0419334173203x"
 - [ ] As capturas com quadros anteriores salvam 2 imagens em vez de 4
 - [ ] A página do Quest Log no Compendium mostra o texto em uma coluna estreita
 - [ ] O rótulo do Spell List usa uma fonte diferente da esperada pelo teste
@@ -56,6 +55,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Opções de escala mostram no máximo duas casas decimais
 - [x] Hotkeys: o nome só é cortado quando não cabe na coluna, e o texto inteiro aparece na dica
 - [x] Chamadas quebradas em código sem uso retiradas ou corrigidas
 - [x] O log da sessão anterior fica guardado em `otclient.previous.log`

@@ -19,6 +19,11 @@ local function clampFrameRateLimit(value)
     return math.max(FRAME_RATE_LIMIT_MIN, math.min(FRAME_RATE_LIMIT_MAX, value))
 end
 
+-- the scale of the screen comes with many digits (1.0419334173203)
+local function scaleText(scale)
+    return tostring(math.round(math.max(scale, 1), 2))
+end
+
 local function applySoundVolumes(options)
     if not g_sounds then
         return
@@ -742,7 +747,7 @@ return {
             end, 250)
 
             local hudWidget = panels.interface:recursiveGetChildById('hudScale')
-            hudWidget:setText(tr('HUD Scale: %sx', math.max(value + 0.5, 1)))
+            hudWidget:setText(tr('HUD Scale: %sx', scaleText(value + 0.5)))
         end
     },
     creatureInformationScale          = {
@@ -755,7 +760,7 @@ return {
             end
             g_app.setCreatureInformationScale(math.max(value + 0.5, 1))
             panels.interface:recursiveGetChildById('creatureInformationScale'):setText(tr(
-                'Creature Information Scale: %sx', math.max(value + 0.5, 1)))
+                'Creature Information Scale: %sx', scaleText(value + 0.5)))
         end
     },
     staticTextScale                   = {
@@ -768,7 +773,7 @@ return {
             end
             g_app.setStaticTextScale(math.max(value + 0.5, 1))
             panels.interface:recursiveGetChildById('staticTextScale'):setText(tr('Message Scale: %sx',
-                math.max(value + 0.5, 1)))
+                scaleText(value + 0.5)))
         end
     },
     animatedTextScale                 = {
@@ -781,7 +786,7 @@ return {
             end
             g_app.setAnimatedTextScale(math.max(value + 0.5, 1))
             panels.interface:recursiveGetChildById('animatedTextScale'):setText(
-                tr('Animated Message Scale: %sx', math.max(value + 0.5, 1)))
+                tr('Animated Message Scale: %sx', scaleText(value + 0.5)))
         end
     },
     -- The side panel options are the single source of truth for the left/right
