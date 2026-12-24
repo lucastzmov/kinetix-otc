@@ -304,6 +304,24 @@ local function saveNewsCache(data)
     return true
 end
 
+-- 0x98 of the server: there are news. The button stays highlighted until the window is opened, and the same news do not
+-- highlight it again in the next login.
+local SEEN_NEWS_SETTING = "compendiumSeenNews"
+local newsAnnounced = false
+
+local function updateHighlight()
+    local highlight = compendiumButton and compendiumButton:getChildById("highlight")
+    if highlight then
+        highlight:setVisible(newsAnnounced and
+            getDataTimestamp(newsData) > (tonumber(g_settings.getString(SEEN_NEWS_SETTING)) or 0))
+    end
+end
+
+local function markNewsAsSeen()
+    g_settings.set(SEEN_NEWS_SETTING, tostring(getDataTimestamp(newsData)))
+    updateHighlight()
+end
+
 -- /*=============================================
 -- =            Content                  =
 -- =============================================*/
@@ -652,6 +670,9 @@ local function requestRemoteNews()
         needsRebuild = true
         if isUiAlive() and compendiumController.ui:isVisible() then
             buildNewsUI()
+            markNewsAsSeen()
+        else
+            updateHighlight()
         end
         if modules.game_playerguide and modules.game_playerguide.refreshView then
             modules.game_playerguide.refreshView()
@@ -679,6 +700,7 @@ function show()
     if needsRebuild then
         buildNewsUI()
     end
+    markNewsAsSeen()
     requestRemoteNews()
 end
 
@@ -782,6 +804,17 @@ function showEntry(id)
     return true
 end
 
+-- 0x98: opens the window on the entry, or only tells that there are news
+function onGameNews(newsId, highlight)
+    if not highlight then
+        showEntry(newsId)
+        return
+    end
+    newsAnnounced = true
+    ensureNews()
+    updateHighlight()
+end
+
 function refresh()
     local now = g_clock.millis()
     if lastRefresh and now - lastRefresh < REFRESH_INTERVAL then
@@ -826,6 +859,7 @@ end
 function compendiumController:onInit()
     self:loadHtml("game_compendium.html")
     self.ui:hide()
+    self:registerEvents(g_game, { onGameNews = onGameNews })
     g_keyboard.bindKeyDown("Ctrl+F5", refresh, self.ui)
     self:findWidget("#closeButton"):getFirstChild():setText(tr("Close"))
 
@@ -908,9 +942,13 @@ function compendiumController:onGameStart()
             })
         end
     end
+    -- the packet may have come before the button
+    updateHighlight()
 end
 
 function compendiumController:onGameEnd()
     hide()
+    newsAnnounced = false
+    updateHighlight()
     otcRequestId = cancelRequest(otcRequestId)
 end

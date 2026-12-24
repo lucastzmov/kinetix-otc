@@ -19,7 +19,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade baixa
 
-- [ ] Notícias do jogo: o client recebe e ignora (`src/client/protocolgameparse.cpp:5258`)
 - [ ] Traduções: faltam 3 textos em português e cerca de 2.500 em cada um: espanhol, alemão, polonês e sueco
 
 ### Suspeitas para conferir
@@ -43,6 +42,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ## Falta testar no jogo
 
+- [ ] Compendium: o botão fica destacado ao entrar com notícia nova e apaga depois de abrir
 - [ ] Task Board: abrir a loja e ver uma oferta de dois itens
 - [ ] Trocar de perfil nas opções com o personagem online e ver se o bot acompanha
 - [ ] Baixar a última versão da `main` quando a lista terminar, com executável e módulos juntos
@@ -55,6 +55,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Notícias do jogo: o botão do Compendium fica destacado quando há notícia nova
 - [x] Task Board: as ofertas duplas mostram os dois itens
 - [x] Opções de escala mostram no máximo duas casas decimais
 - [x] Hotkeys: o nome só é cortado quando não cabe na coluna, e o texto inteiro aparece na dica

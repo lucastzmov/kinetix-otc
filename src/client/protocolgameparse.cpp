@@ -5252,10 +5252,10 @@ void ProtocolGame::parseClientCheck(const InputMessagePtr& msg)
 
 void ProtocolGame::parseGameNews(const InputMessagePtr& msg)
 {
-    msg->getU32(); // category id
-    msg->getU8(); // page number
+    const uint32_t newsId = msg->getU32(); // category or group
+    const bool highlight = msg->getU8() != 0; // false opens the Compendium, true only highlights its button
 
-    // TODO: implement game news usage
+    g_lua.callGlobalField("g_game", "onGameNews", newsId, highlight);
 }
 
 void ProtocolGame::parseCloseDepotSearch(const InputMessagePtr& /*msg*/)
