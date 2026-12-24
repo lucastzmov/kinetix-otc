@@ -962,7 +962,10 @@ step(function()
         bar:selectNextTab(); eq(bar:getCurrentTab(), bar:getTabs()[1], 'Tab goes round to the first')
         eq(bar:getCurrentTab():isVisible(), true, 'and shows it')
         for i = 1, 20 do console.removeTab('Room ' .. i) end
-        eq(after:isVisible(), false, 'all in sight again')
+        -- the channels of the first login may still need more than the width of the bar
+        eq(after:isVisible(), #bar.postTabs > 0, 'only while a tab is out of sight')
+        for _, name in ipairs({ 'Party', 'Guild', 'My Channel' }) do if console.getTab(name) then console.removeTab(name) end end
+        eq(#bar.postTabs, 0, 'tabs out of sight'); eq(after:isVisible(), false, 'all in sight again')
     end)
 end)
 
@@ -1011,7 +1014,7 @@ step(function()
         locales.setLocale('en'); check('You are exhausted.', 'You are exhausted.')
     end)
     test('server messages: the screen shows the translation, the listeners get the text of the server', function()
-        locales.setLocale('pt'); filters(true)
+        locales.changeLocale('pt'); filters(true) -- the tabs change of name too
         local raw
         local function listen(_, text) raw = text end
         registerMessageMode(MessageModes.Failure, listen)
@@ -1021,7 +1024,7 @@ step(function()
         eq(screen('Voc\234 est\225 exausto.'), 'statusLabel', 'screen')
         message(22, 'You see a dead rat.')
         eq(screen('Voc\234 v\234: dead rat.'), 'highCenterLabel', 'look')
-        eq(where('Voc\234 v\234: dead rat.'), SERVER_LOG, 'console')
+        eq(where('Voc\234 v\234: dead rat.'), tr('Server Log'), 'console')
     end)
     test('server messages: quick enough for a hunt', function()
         local start = g_clock.realMillis()
@@ -1030,7 +1033,7 @@ step(function()
         assert(time < 400, '2000 texts took ' .. time .. ' ms')
         g_logger.info('LUATEST INFO 2000 texts ' .. time .. ' ms')
     end)
-    locales.setLocale(before)
+    locales.changeLocale(before)
 end)
 step(function() g_app.doScreenshot('wtest_console_pt.png') end)
 step(function() end)

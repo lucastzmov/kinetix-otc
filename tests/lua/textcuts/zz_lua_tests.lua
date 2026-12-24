@@ -350,7 +350,7 @@ function init()
         pcall(function() modules.client_entergame.EnterGame.hide() end)
         modules.game_interface.getRootPanel():show()
         modules.game_cyclopedia.controllerCyclopedia:onGameStart()
-        modules.client_locales.setLocale('pt')
+        modules.client_locales.changeLocale('pt')
         local index = 0
         local function nextStep()
             index = index + 1

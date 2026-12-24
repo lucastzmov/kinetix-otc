@@ -21,19 +21,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 - [ ] Traduções: faltam 3 textos em português e cerca de 2.500 em cada um: espanhol, alemão, polonês e sueco
 
-### Suspeitas para conferir
-
-Apareceram em uma cópia de teste e podem não ser defeito.
-
-- [ ] A janela Skills volta com altura menor que a escolhida
-- [ ] A seta das abas do chat continua visível depois que todas as abas cabem
-- [ ] O slot do container não fica marcado ao arrastar um item por cima
-- [ ] O título da janela Unjustified Points fica em inglês com o client em português
-- [ ] As capturas com quadros anteriores salvam 2 imagens em vez de 4
-- [ ] A página do Quest Log no Compendium mostra o texto em uma coluna estreita
-- [ ] O rótulo do Spell List usa uma fonte diferente da esperada pelo teste
-- [ ] As subáreas e doações do mapa da Cyclopedia falharam nos testes sem os arquivos de mapa
-
 ## Para o futuro
 
 Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o pedido do Lucas.
@@ -55,6 +42,15 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Suspeitas conferidas que não eram defeito do client:
+  - Skills com altura menor: a janela do bot ocupava o painel, e as outras encolhem para caber
+  - Seta das abas do chat: ainda havia abas que não cabiam
+  - Slot do container: na ordenação manual, o primeiro slot livre é o marcado
+  - Unjustified Points em inglês: trocar o idioma pelo menu traduz o título
+  - Capturas com quadros anteriores: as 4 imagens são salvas, o teste olhava cedo demais
+  - Quest Log no Compendium: a largura estreita vem do próprio texto oficial da página
+  - Rótulo do Spell List: a fonte menor foi uma escolha nossa (`a52a3ed`)
+  - Mapa da Cyclopedia: com os arquivos das subáreas, todos os testes passam
 - [x] Notícias do jogo: o botão do Compendium fica destacado quando há notícia nova
 - [x] Task Board: as ofertas duplas mostram os dois itens
 - [x] Opções de escala mostram no máximo duas casas decimais

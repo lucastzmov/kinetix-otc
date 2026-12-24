@@ -200,7 +200,7 @@ end)
 
 -- 15-4/15-18: TibiaText and tokens
 step(function()
-    test('15-4 Spell List detail: captions Dialog, values Default, Verdana 11 bold', function()
+    test('15-4 Spell List detail: captions Dialog, values Default, Verdana 10', function()
         g_modules.ensureModuleLoaded('game_spelllist')
         local window = modules.game_spelllist.spelllistWindow
         local info = window:recursiveGetChildById('info')
@@ -209,7 +209,7 @@ step(function()
         eq(caption:getStyleName(), 'TibiaText', 'caption component'); eq(color(caption:getColor()), DIALOG, 'caption')
         eq(value:getStyleName(), 'TibiaTextDefault', 'value component'); eq(color(value:getColor()), DEFAULT, 'value')
         eq(value:isPhantom(), false, 'value keeps its tooltip')
-        eq(caption:getFont(), 'Verdana Bold-11px', 'font')
+        eq(caption:getFont(), 'Verdana-10px-antialiased', 'font')
         local name = info:getChildById('name')
         eq(name:getStyleName(), 'TibiaTextDefault', 'name'); eq(color(name:getColor()), DEFAULT, 'name colour')
         local value2 = info:getChildById('formula'):getChildById('value2')

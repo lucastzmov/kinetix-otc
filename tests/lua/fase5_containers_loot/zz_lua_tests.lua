@@ -287,9 +287,10 @@ local function testMarker(finish)
     local source = g_ui.createWidget('UIItem', rootWidget)
     source:setItem(Item.create(GOLD, 1))
     source.currentDragThing = source:getItem()
-    local slot = first and first.itemsPanel and first.itemsPanel:getChildById('item0')
+    -- manual sort mode (the default): the object goes to the first free slot, after the gold of item0
+    local slot = first and first.itemsPanel and first.itemsPanel:getChildById('item1')
     if not slot then
-        report('marker slot', false, 'no item0 in container 10')
+        report('marker slot', false, 'no item1 in container 10')
         source:destroy()
         return done()
     end

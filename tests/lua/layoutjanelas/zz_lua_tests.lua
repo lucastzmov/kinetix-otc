@@ -133,6 +133,8 @@ local steps = {
         move('container0', 'gameLeftPanel', 1)
         move('battleWindow_1', 'gameLeftExtraPanel')
         move('unjustifiedPointsWindow', 'gameLeftExtraPanel', 1)
+        -- the window of the bot takes most of the panel, and the others shrink to fit
+        if find('botWindow') then find('botWindow'):close() end
         resize('skillWindow', 150)
         find('imbuementTracker'):minimize()
     end,
