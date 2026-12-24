@@ -13,11 +13,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ## A fazer
 
-### Prioridade alta
-
-- [ ] Sons oficiais do 15.40: falta a pasta `data/sounds/1540` no client instalado
-- [ ] Instalar no computador o client compilado da `main`, com executável e módulos juntos
-
 ### Prioridade média
 
 - [ ] Trocar de perfil com o personagem online chama funções que não existem (`mods/client_profiles/profiles.lua:126`)
@@ -49,8 +44,15 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 - [ ] O rótulo do Spell List usa uma fonte diferente da esperada pelo teste
 - [ ] As subáreas e doações do mapa da Cyclopedia falharam nos testes sem os arquivos de mapa
 
+## Para o futuro
+
+Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o pedido do Lucas.
+
+- [ ] Sons oficiais do 15.40, com o jogo inteiro sonorizado. Hoje falta a pasta `data/sounds/1540`, e o client funciona sem ela
+
 ## Falta testar no jogo
 
+- [ ] Baixar a última versão da `main` quando a lista terminar, com executável e módulos juntos
 - [ ] Botão XP Boost da barra de status: clicar e ver se a oferta abre
 - [ ] Atalhos personalizados: usar um de magia e um de texto, com o chat ligado e desligado
 - [ ] Weapon Proficiency: escolher um perk e clicar em Apply
