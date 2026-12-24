@@ -2191,7 +2191,7 @@ function WeaponProficiency:onApplyClick()
     end)
     if not success then
         -- Log error with context before clearing
-        warn("Failed to apply pending selections: " .. tostring(err))
+        g_logger.warning("[game_proficiency] Failed to apply pending selections: " .. tostring(err))
         -- Clear pending selections on error to allow closing
         self.pendingSelections = {}
         self.pendingReset = false
@@ -2209,7 +2209,7 @@ function WeaponProficiency:onOkClick()
         end)
         if not success then
             -- Log error with context before clearing
-            warn("Failed to apply pending selections in onOkClick: " .. tostring(err))
+            g_logger.warning("[game_proficiency] Failed to apply pending selections in onOkClick: " .. tostring(err))
             -- Clear on error to allow closing
             self.pendingSelections = {}
             self.pendingReset = false

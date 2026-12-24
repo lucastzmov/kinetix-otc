@@ -15,7 +15,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade alta
 
-- [ ] Weapon Proficiency: quando o Apply falha, o tratamento do erro também quebra (`modules/game_proficiency/proficiency.lua:2194, 2212`)
 - [ ] Sons oficiais do 15.40: falta a pasta `data/sounds/1540` no client instalado
 - [ ] Instalar no computador o client compilado da `main`, com executável e módulos juntos
 
@@ -61,6 +60,7 @@ Apareceram em uma cópia de teste e podem não ser defeito.
 
 ### 24/12/2026
 
+- [x] Weapon Proficiency: se o Apply falhar, as escolhas pendentes são limpas e o erro vai para o log
 - [x] Botão XP Boost da barra de status abre a oferta na Store
 - [x] Atalhos personalizados: "Assign Spell" e "Assign Text" voltam a funcionar
 - [x] Weapon Proficiency: um perk não escolhido volta a aceitar o clique (`8ce749c6`)
