@@ -70,7 +70,7 @@ function BossCooldown.create()
 			if keyCode == KeyEscape then
 				-- Re-bind movement keys
 				modules.game_console.resumeMovingKeys()
-				widget:clearFocus()
+				widget:getParent():focusChild(nil, KeyboardFocusReason)
 				return false
 			end
 
