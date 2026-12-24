@@ -1,0 +1,109 @@
+# Ravyria: runs the suites of tests/lua/ravyria_ci_suites.txt inside the client. The Linux client is only compiled again
+# when its source changes; with changes in Lua, styles or tests it comes from the cache.
+name: Ravyria Tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "vcpkg.json"
+      - "data/**"
+      - "mods/**"
+      - "modules/**"
+      - "init.lua"
+      - "tests/lua/**"
+      - "tools/ravyria_run_lua_tests.sh"
+      - ".github/workflows/ravyria-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "vcpkg.json"
+      - "data/**"
+      - "mods/**"
+      - "modules/**"
+      - "init.lua"
+      - "tests/lua/**"
+      - "tools/ravyria_run_lua_tests.sh"
+      - ".github/workflows/ravyria-tests.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lua-suites:
+    name: Lua Suites
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CC: gcc-14
+      CXX: g++-14
+      VCPKG_ROOT: /home/runner/vcpkg
+      VCPKG_BINARY_SOURCES: "clear;files,/home/runner/vcpkg-cache,readwrite"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Client from the cache
+        id: client
+        uses: actions/cache@v4
+        with:
+          path: build/linux-release/bin/otclient
+          key: ravyria-client-${{ hashFiles('src/**', 'cmake/**', 'CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json') }}
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          if [ "${{ steps.client.outputs.cache-hit }}" != "true" ]; then
+            sudo apt-get install -y autoconf autoconf-archive automake ccache gcc-14 g++-14 libgl1-mesa-dev \
+              libglu1-mesa-dev libltdl-dev libtool libtool-bin libx11-dev libxcursor-dev libxi-dev libxinerama-dev \
+              libxrandr-dev linux-libc-dev make ninja-build perl pkg-config bison flex
+          fi
+
+      - name: Cache of the libraries and objects
+        if: steps.client.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/vcpkg-cache
+            /home/runner/.cache/ccache
+          key: ravyria-build-${{ hashFiles('vcpkg.json') }}-${{ github.sha }}
+          restore-keys: |
+            ravyria-build-${{ hashFiles('vcpkg.json') }}-
+            ravyria-build-
+
+      - name: Compile
+        if: steps.client.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /home/runner/vcpkg-cache
+          baseline="$(grep '.builtin-baseline' vcpkg.json | awk -F: '{print $2}' | tr -d '," ')"
+          git clone -q https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
+          git -C "$VCPKG_ROOT" checkout -q "$baseline"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          cmake --preset linux-release -DTOGGLE_BIN_FOLDER=ON -DOPTIONS_ENABLE_IPO=OFF -DOPTIONS_ENABLE_CCACHE=ON \
+            -DVCPKG_TARGET_TRIPLET=x64-linux-release -DVCPKG_HOST_TRIPLET=x64-linux-release
+          cmake --build build/linux-release
+
+      - name: Run the suites
+        run: tools/ravyria_run_lua_tests.sh -b build/linux-release/bin/otclient -o lua-tests
+
+      - name: Logs of the suites
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ravyria-lua-tests
+          path: lua-tests

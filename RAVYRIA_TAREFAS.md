@@ -15,7 +15,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade média
 
-- [ ] Rodar as suítes de `tests/lua` no CI, que hoje só compila e confere a sintaxe
 
 ### Prioridade baixa
 
@@ -42,6 +41,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`
 - [x] Suspeitas conferidas que não eram defeito do client:
   - Skills com altura menor: a janela do bot ocupava o painel, e as outras encolhem para caber
   - Seta das abas do chat: ainda havia abas que não cabiam
