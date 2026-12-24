@@ -18,7 +18,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade baixa
 
-- [ ] Traduções: faltam cerca de 2.500 textos em polonês
 
 ## Para o futuro
 
@@ -41,7 +40,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
-- [x] Traduções: espanhol, alemão e sueco completos. No português não faltava nenhum texto que precise de tradução
+- [x] Traduções: espanhol, alemão, sueco e polonês completos. No português não faltava nenhum texto que precise de tradução
 - [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`. A compilação tenta de novo quando um site de bibliotecas recusa o download
 - [x] Suspeitas conferidas que não eram defeito do client:
   - Skills com altura menor: a janela do bot ocupava o painel, e as outras encolhem para caber
