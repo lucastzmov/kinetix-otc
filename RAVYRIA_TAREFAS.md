@@ -18,7 +18,7 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade baixa
 
-- [ ] Traduções, segunda parte: em espanhol, alemão, sueco e polonês ainda faltam cerca de 1.600 textos do client e 800 que vêm do servidor. A primeira contagem não viu os textos guardados em tabelas
+- [ ] Traduções, terceira parte: em espanhol, alemão, sueco e polonês faltam cerca de 280 explicações longas do client (dicas e avisos) e 590 textos que vêm do servidor (descrições da Store e avisos de eventos). Até lá, eles aparecem em inglês
 
 ## Para o futuro
 
@@ -44,6 +44,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 - [x] Troca de idioma: um texto que já estava no idioma novo não é mais traduzido outra vez aos pedaços
 - [x] Sueco aparece na lista de idiomas, com bandeira. Antes o arquivo existia, mas não dava para escolher
 - [x] Textos em espanhol, alemão, sueco e polonês encurtados para caber nos botões e janelas
+- [x] Traduções, segunda parte: mais 1.300 textos em cada um (menus, atalhos, condições, meses, casas, Weapon Proficiency). As telas de opções foram conferidas nos quatro idiomas
 - [x] Traduções, primeira parte: cerca de 2.500 textos em cada um (espanhol, alemão, sueco e polonês). No português não faltava nenhum texto que precise de tradução
 - [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`. A compilação tenta de novo quando um site de bibliotecas recusa o download
 - [x] Suspeitas conferidas que não eram defeito do client:
