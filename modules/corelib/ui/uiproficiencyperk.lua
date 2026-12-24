@@ -23,12 +23,14 @@ local GLOW_IMAGE = '/images/proficiency/backdrop_weaponmastery_highlight'
 local GLOW_IMAGE_SHAPED = '/images/proficiency/backdrop_weaponmastery_manipulate_highlight'
 
 -- the grey copy covers the colour one; under the mouse it is half transparent (saturation -0.5)
+-- the colour one takes the click and the mouse, and a hidden widget receives neither: it only becomes transparent
 local function drawColours(self)
     local tint = self.hovered and not self.active
     for _, id in ipairs({ 'image', 'augment' }) do
         local colour, grey = self:getChildById(id), self:getChildById(id .. 'Grey')
         local used = id == 'image' or self.hasAugment
-        colour:setVisible(used and (self.active or tint))
+        colour:setVisible(used)
+        colour:setOpacity((self.active or tint) and 1 or 0)
         grey:setVisible(used and not self.active)
         grey:setOpacity(tint and 0.5 or 1)
     end

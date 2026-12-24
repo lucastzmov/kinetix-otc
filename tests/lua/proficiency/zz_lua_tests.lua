@@ -215,6 +215,7 @@ local function run()
 
     -- TibiaProficiencyPerk: what each state shows
     local function visible(icon, id) return icon:getChildById(id):isExplicitlyVisible() end
+    local function opacity(icon, id) return icon:getChildById(id):getOpacity() end
 
     test('perk icon: seal only for a Spell Augment, rank only when modified', function()
         local icon = g_ui.createWidget('TibiaProficiencyPerk', rootWidget)
@@ -232,18 +233,32 @@ local function run()
     test('perk icon: active is coloured, inactive is grey and half coloured under the mouse', function()
         local icon = g_ui.createWidget('TibiaProficiencyPerk', rootWidget)
         mod.setPerkIcon(icon, ShapedPerks.getPerk(1, 0))
-        eq(visible(icon, 'image'), true, 'active colour')
+        near(opacity(icon, 'image'), 1, 'active colour')
         eq(visible(icon, 'imageGrey'), false, 'active grey')
         icon:setActive(false)
-        eq(visible(icon, 'image'), false, 'inactive colour')
+        near(opacity(icon, 'image'), 0, 'inactive colour')
         eq(visible(icon, 'imageGrey'), true, 'inactive grey')
         eq(visible(icon, 'augmentGrey'), true, 'inactive seal')
         local image = icon:getChildById('image')
         image.onHoverChange(image, true)
-        eq(visible(icon, 'image'), true, 'hover colour')
+        near(opacity(icon, 'image'), 1, 'hover colour')
         near(icon:getChildById('imageGrey'):getOpacity(), 0.5, 'hover grey')
         image.onHoverChange(image, false)
-        eq(visible(icon, 'image'), false, 'colour after hover')
+        near(opacity(icon, 'image'), 0, 'colour after hover')
+        icon:destroy()
+    end)
+
+    test('perk icon: a perk that is not chosen takes the click', function()
+        local icon = g_ui.createWidget('TibiaProficiencyPerk', rootWidget)
+        mod.setPerkIcon(icon, ShapedPerks.getPerk(1, 0))
+        icon:setInteractive(true)
+        local image = icon:getChildById('image')
+        for _, active in ipairs({ false, true }) do
+            icon:setActive(active)
+            -- the engine gives the mouse only to a visible widget that is not phantom
+            eq(image:isExplicitlyVisible(), true, 'visible, active ' .. tostring(active))
+            eq(image:isPhantom(), false, 'phantom, active ' .. tostring(active))
+        end
         icon:destroy()
     end)
 
