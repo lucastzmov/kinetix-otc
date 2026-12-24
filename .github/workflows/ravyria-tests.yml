@@ -58,7 +58,7 @@ jobs:
 
       - name: Client from the cache
         id: client
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: build/linux-release/bin/otclient
           key: ravyria-client-${{ hashFiles('src/**', 'cmake/**', 'CMakeLists.txt', 'CMakePresets.json', 'vcpkg.json') }}
@@ -75,12 +75,12 @@ jobs:
 
       - name: Cache of the libraries and objects
         if: steps.client.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             /home/runner/vcpkg-cache
             /home/runner/.cache/ccache
-          key: ravyria-build-${{ hashFiles('vcpkg.json') }}-${{ github.sha }}
+          key: ravyria-build-${{ hashFiles('vcpkg.json') }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: |
             ravyria-build-${{ hashFiles('vcpkg.json') }}-
             ravyria-build-
@@ -94,9 +94,23 @@ jobs:
           git clone -q https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT"
           git -C "$VCPKG_ROOT" checkout -q "$baseline"
           "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
-          cmake --preset linux-release -DTOGGLE_BIN_FOLDER=ON -DOPTIONS_ENABLE_IPO=OFF -DOPTIONS_ENABLE_CCACHE=ON \
-            -DVCPKG_TARGET_TRIPLET=x64-linux-release -DVCPKG_HOST_TRIPLET=x64-linux-release
+          # the sites the libraries come from refuse now and then: what was built already stays in the cache
+          for wait in 60 120 240 0; do
+            cmake --preset linux-release -DTOGGLE_BIN_FOLDER=ON -DOPTIONS_ENABLE_IPO=OFF -DOPTIONS_ENABLE_CCACHE=ON \
+              -DVCPKG_TARGET_TRIPLET=x64-linux-release -DVCPKG_HOST_TRIPLET=x64-linux-release && break
+            [ "$wait" -gt 0 ] || exit 1
+            sleep "$wait"
+          done
           cmake --build build/linux-release
+
+      - name: Keep the libraries and objects
+        if: always() && steps.client.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            /home/runner/vcpkg-cache
+            /home/runner/.cache/ccache
+          key: ravyria-build-${{ hashFiles('vcpkg.json') }}-${{ github.sha }}-${{ github.run_attempt }}
 
       - name: Run the suites
         run: tools/ravyria_run_lua_tests.sh -b build/linux-release/bin/otclient -o lua-tests

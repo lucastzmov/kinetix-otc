@@ -41,7 +41,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
-- [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`
+- [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`. A compilação tenta de novo quando um site de bibliotecas recusa o download
 - [x] Suspeitas conferidas que não eram defeito do client:
   - Skills com altura menor: a janela do bot ocupava o painel, e as outras encolhem para caber
   - Seta das abas do chat: ainda havia abas que não cabiam
