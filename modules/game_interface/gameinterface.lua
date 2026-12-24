@@ -1428,6 +1428,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
             createThingMenu(menuPosition, lookThing, useThing, creatureThing)
             return true
         end
+        local player = g_game.getLocalPlayer()
         local shortcut = modules.game_shortcuts.getShortcut()
         if shortcut == "look" then
             if lookThing then

@@ -767,37 +767,6 @@ function updateKeybinds()
     end
 end
 
-function updateHotkeys()
-    panels.keybindsPanel.tablePanel.keybinds:clearData()
-
-    local chatMode = getChatMode()
-    local preset = panels.keybindsPanel.presets.list:getCurrentOption().text
-    if Keybind.hotkeys[chatMode][preset] then
-        for _, hotkey in ipairs(Keybind.hotkeys[chatMode][preset]) do
-            addHotkey(hotkey.hotkeyId, hotkey.action, hotkey.data, hotkey.primary, hotkey.secondary)
-        end
-    end
-end
-
-function preAddHotkey(action, data)
-    local preset = panels.keybindsPanel.presets.list:getCurrentOption().text
-    local chatMode = getChatMode()
-    local hotkeyId = #changedHotkeys + 1
-
-    if Keybind.hotkeys[chatMode] and Keybind.hotkeys[chatMode][preset] then
-        hotkeyId = hotkeyId + #Keybind.hotkeys[chatMode][preset]
-    end
-
-    table.insert(changedHotkeys, {
-        hotkeyId = hotkeyId,
-        action = action,
-        data = data,
-        new = true
-    })
-
-    addHotkey(hotkeyId, action, data)
-end
-
 function addKeybind(category, action, primary, secondary)
     local rawText = keybindName(category, action)
     local categoryColor = keybindColor('Category')

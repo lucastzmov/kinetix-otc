@@ -1811,10 +1811,6 @@ function getPanelName(panel)
     return "panel_" .. tostring(panel):match("userdata: 0x(%x+)")
 end
 
-function addSubcategoryToCategory(categoryText, newSubcategory)
-    addButtonToCategory(categoryText, newSubcategory)
-end
-
 function getPanel()
     return controller.ui.optionsTabContent
 end

@@ -20,7 +20,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 ### Prioridade baixa
 
 - [ ] Três nomes não cabem na lista de Hotkeys
-- [ ] Limpar chamadas quebradas em código que nada usa (`keybins.lua:777, 798`, `options.lua:1815`, `util.lua:40`)
 - [ ] Task Board: mostrar o segundo item das ofertas duplas (`src/client/protocolgameparse.cpp:4884`)
 - [ ] Notícias do jogo: o client recebe e ignora (`src/client/protocolgameparse.cpp:5258`)
 - [ ] Traduções: faltam 3 textos em português e cerca de 2.500 em cada um: espanhol, alemão, polonês e sueco
@@ -58,6 +57,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Chamadas quebradas em código sem uso retiradas ou corrigidas
 - [x] O log da sessão anterior fica guardado em `otclient.previous.log`
 - [x] Action bar: se salvar falhar, o erro vai para o log
 - [x] Loot Analyser: item que chega sem preço usa o valor da moeda ou do NPC
