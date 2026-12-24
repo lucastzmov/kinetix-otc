@@ -25,6 +25,7 @@
 #include "container.h"
 #include "game.h"
 #include "item.h"
+#include "luavaluecasts_client.h"
 #include "map.h"
 #include "tile.h"
 #include "framework/core/clock.h"
@@ -192,7 +193,7 @@ bool LocalPlayer::autoWalk(const Position& destination, const bool retry)
                 return;
             }
             self->m_autoWalkDestination = {};
-            self->callLuaField("onAutoWalkFail", result->status);
+            self->callLuaField("onAutoWalkFail", result->status, result->destination);
             return;
         }
 
@@ -201,7 +202,7 @@ bool LocalPlayer::autoWalk(const Position& destination, const bool retry)
 
         if (result->path.empty()) {
             self->m_autoWalkDestination = {};
-            self->callLuaField("onAutoWalkFail", result->status);
+            self->callLuaField("onAutoWalkFail", result->status, result->destination);
             return;
         }
 

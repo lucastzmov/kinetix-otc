@@ -105,14 +105,22 @@ local function run(finish)
         eq(cells[2]:getX() - (cells[1]:getX() + cells[1]:getWidth()), 3, 'between cells')
         local imbued = slots:getChildById('slot1')
         assert(imbued:getImageSource():find('1pixel-down-frame', 1, true), imbued:getImageSource())
-        eq(imbued.remainingTime:getText(), '2h00', 'time text')
+        eq(imbued.remainingTime:getText(), '2h00', 'time text: the long form does not fit')
         eq(hex(imbued.remainingTime:getColor()), '#f8db38', 'Used colour (1 h to 3 h)')
-        eq(imbued:getTooltip(), 'Powerful Void\n\n' .. tr('Time remaining:') .. ' 2h00', 'tooltip')
+        eq(imbued:getTooltip(), 'Powerful Void\n\n' .. tr('Time remaining:') .. ' 2h 0min', 'tooltip')
         eq(imbued:getWidth(), 34, 'width')
         local reserved = slots:getChildById('reservedSlot2')
         eq(reserved:getOpacity(), 0, 'cell past the slot count hidden')
         eq(reserved:isExplicitlyVisible(), true, 'but keeps its place')
         local cell = g_ui.createWidget('TibiaImbuementInfoCell', g_ui.getRootWidget())
+        cell:setImbuement(1, 'X', 9000)
+        eq(cell.remainingTime:getText(), '2h30', 'short form: the long one does not fit')
+        eq(cell:getTooltip(), 'X\n\n' .. tr('Time remaining:') .. ' 2h 30min', 'the tooltip has the long form')
+        for seconds, texts in pairs({ [45] = { '45s', '45s' }, [545] = { '9m05', '9min 5s' }, [2700] = { '45m', '45min' },
+            [35999] = { '9h59', '9h 59min' }, [36060] = { '10h', '10h 1min' } }) do
+            eq(UIImbuementInfoCell.formatTime(seconds), texts[1], 'short ' .. seconds)
+            eq(UIImbuementInfoCell.formatLongTime(seconds), texts[2], 'long ' .. seconds)
+        end
         cell:setImbuement(1, 'X', 1800)
         eq(hex(cell.remainingTime:getColor()), '#d33c3c', 'AlmostGone')
         cell:setImbuement(1, 'X', 72000)
@@ -468,8 +476,8 @@ local function run(finish)
         find(g_ui.getRootWidget())
         assert(row, 'row of the prey')
         local name, text = modules.game_prey.describeBonus(2, 30)
-        eq(row:getTooltip(), tr('Creature: %s\nDuration: %s\nValue: %d/10\nType: %s\n%s\n\nClick in this window to ' ..
-            'open the prey dialog.', 'Rotworm', '01:01', 7, name, text))
+        eq(row:getTooltip(), tr('Creature: %s\nDuration: %s\nValue: %d/10\nType: %s\n%s\n%s\n\nClick in this window to ' ..
+            'open the prey dialog.', 'Rotworm', '01:01', 7, name, tr('Automatic Extend Prey') .. ': ' .. tr('disabled'), text))
         assert(#name > 0 and text:find('30'), name .. text)
     end)
 
@@ -510,6 +518,7 @@ local function run(finish)
             getNameGlow = Creature.getNameGlow,
             isMonster = function() return opts.monster or false end,
             getPosition = function() return opts.pos end,
+            hasPvpFrame = function() return false end, isTimedSquareVisible = function() return false end,
             showStaticSquare = function(_, color) square = color end,
             hideStaticSquare = function() square = nil end,
             getSquare = function() return square end
@@ -735,20 +744,24 @@ local function run(finish)
     test('Bestiary: Track Kills is disabled at 50 tracked creatures unless already checked', function()
         local Cyclopedia = modules.game_cyclopedia.Cyclopedia
         local saved = Cyclopedia.storedTrackerData
-        local box = g_ui.createWidget('TibiaCheckBox', g_ui.getRootWidget())
+        local parent = g_ui.createWidget('UIWidget', g_ui.getRootWidget())
+        local box = g_ui.createWidget('TibiaCheckBox', parent)
+        -- the reason is in the orange help icon next to the box (MonstersDialog.qml)
+        local limit = g_ui.createWidget('TibiaGuiHelpOrange', parent)
+        limit:setId('TrackLimit')
         local full = {}
         for i = 1, 49 do full[i] = { 100000 + i, 0, 1, 1, 1, 1 } end
         Cyclopedia.storedTrackerData = full
         Cyclopedia.setBestiaryTrackCheck(box, false)
         eq(box:isEnabled(), true, '49 tracked: can add')
+        eq(limit:isVisible(), false, 'no warning')
         full[50] = { 100050, 0, 1, 1, 1, 1 }
         Cyclopedia.setBestiaryTrackCheck(box, false)
         eq(box:isEnabled(), false, '50 tracked: disabled')
-        eq(box:getTooltip(), tr('You have reached the maximum number of trackable creatures. You have to remove one of ' ..
-            'your currently tracked creatures before you can add another one.'), 'official text')
+        eq(limit:isVisible(), true, 'warning')
         Cyclopedia.setBestiaryTrackCheck(box, true)
         eq(box:isEnabled(), true, 'checked stays enabled to untrack')
-        box:destroy()
+        parent:destroy()
         Cyclopedia.storedTrackerData = saved
     end)
 

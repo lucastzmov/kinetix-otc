@@ -271,11 +271,11 @@ local function drawVessels()
         else
             box:setTooltip(gem and gemName(quality) or '')
             box.onClick = function()
-                selectedVessel = index
-                if gem then
-                    selectedGem = gem.gemID
-                end
-                gemAtelierWindow:getChildById('qualityBox'):setCurrentIndex(quality + 2, true)
+                -- a click on the chosen vessel lets it go, with the gem and the quality filter
+                local chosen = selectedVessel == index
+                selectedVessel = not chosen and index or nil
+                selectedGem = not chosen and gem and gem.gemID or nil
+                gemAtelierWindow:getChildById('qualityBox'):setCurrentIndex(chosen and 1 or quality + 2, true)
                 page = 1
                 GemAtelier.refresh()
             end
@@ -305,74 +305,8 @@ local ACTION_CONFIRM_RESHAPE = 2
 local reshapeDialog = nil
 local pendingReshape = nil
 
-local reshapeShineEvent = nil
-
--- Light running along the golden frame of the Replace button, as seen in the official client.
--- ASSUMED(15.40): no asset or QML for it was found in client.exe (TibiaRectangleHighlight is a static BorderImage),
--- so length, speed and colour are an approximation from the user's description and the official print (where the
--- left and top edges of the frame are almost white). The frame itself is the official rectangle-highlight.png.
-local LIGHT_LENGTH = 48 -- px of the frame lit at a time
-local LIGHT_LAP_MS = 2000 -- one full turn
-local LIGHT_STEP_MS = 30
-local LIGHT_PEAK = 0.9 -- opacity in the middle of the stretch; it fades linearly to 0 at both ends
-
-local function stopReshapeShine()
-    if reshapeShineEvent then
-        removeEvent(reshapeShineEvent)
-        reshapeShineEvent = nil
-    end
-end
-
-local function startReshapeShine(dialog)
-    stopReshapeShine()
-    local button = dialog:getChildById('replace')
-    -- the golden frame (TibiaRectangleHighlight) is 1 px outside the button
-    local w, h = button:getWidth() + 2, button:getHeight() + 2
-    local perimeter = 2 * (w + h) - 4
-    -- pixel of the frame at a distance p along it, clockwise from the top left corner
-    local function pixelAt(p)
-        p = p % perimeter
-        if p < w then return p, 0 end
-        p = p - w
-        if p < h - 1 then return w - 1, p + 1 end
-        p = p - (h - 1)
-        if p < w - 1 then return w - 2 - p, h - 1 end
-        p = p - (w - 1)
-        return 0, h - 2 - p
-    end
-    -- one white pixel per px of the stretch, each with its own opacity: a linear gradient with the peak in the middle
-    local dots = {}
-    local half = (LIGHT_LENGTH - 1) / 2
-    for i = 1, LIGHT_LENGTH do
-        local dot = g_ui.createWidget('UIWidget', dialog)
-        dot:setSize({ width = 1, height = 1 })
-        dot:setBackgroundColor('#ffffff')
-        dot:setOpacity(LIGHT_PEAK * (1 - math.abs(i - 1 - half) / (half + 1)))
-        dot:setPhantom(true)
-        dot:addAnchor(AnchorTop, 'replace', AnchorTop)
-        dot:addAnchor(AnchorLeft, 'replace', AnchorLeft)
-        dots[i] = dot
-    end
-    local started = g_clock.millis()
-    local function step()
-        reshapeShineEvent = nil
-        if dialog:isDestroyed() then
-            return
-        end
-        local head = math.floor(((g_clock.millis() - started) % LIGHT_LAP_MS) / LIGHT_LAP_MS * perimeter)
-        for i, dot in ipairs(dots) do
-            local x, y = pixelAt(head - (i - 1))
-            dot:setMarginLeft(x - 1)
-            dot:setMarginTop(y - 1)
-        end
-        reshapeShineEvent = scheduleEvent(step, LIGHT_STEP_MS)
-    end
-    step()
-end
-
 -- restoreWheel: bring the wheel window back (Keep / Replace); false when the wheel itself is closing
 local function closeReshapeDialog(restoreWheel)
-    stopReshapeShine()
     local wasOpen = reshapeDialog ~= nil
     if reshapeDialog then
         reshapeDialog:destroy()
@@ -414,7 +348,6 @@ local function showReshapeDialog(request, newMod)
     reshapeDialog:getChildById('replace').onClick = replace
     reshapeDialog.onEscape = keep
     reshapeDialog.onEnter = replace
-    startReshapeShine(reshapeDialog)
     reshapeDialog:raise()
     reshapeDialog:focus()
 end
@@ -494,8 +427,11 @@ local function drawModEntry(list, gem, slot, mod)
         table.insert(reasons, tr('You need at least %s %s fragments to reshape gems at this position.', cost.fragments,
             cost.greater and tr('greater') or tr('lesser')))
     end
+    if not WheelOfDestiny.isPremium() then
+        table.insert(reasons, tr('Your account must have Premium status to reshape gems.'))
+    end
     if WheelOfDestiny.changeState ~= 1 then
-        table.insert(reasons, tr(GemStaticTooltips[4]))
+        table.insert(reasons, tr('You need to be inside a protection zone to reshape gems.'))
     end
     if gem.locked == 1 then
         table.insert(reasons, tr('Before you can reshape the gem, you must unlock it.'))
@@ -521,27 +457,45 @@ local function drawModify()
 
     local vessel = gem and GemVessels.vesselOfGem(gem.gemID) or nil
     local target = gem and not vessel and targetVessel(gem) or nil
-    local canChange = WheelOfDestiny.changeState == 1
+    local premium, inZone = WheelOfDestiny.isPremium(), WheelOfDestiny.changeState == 1
+    local canChange = premium and inZone
     place:setText(vessel and tr('Remove from Vessel') or tr('Place in Vessel'))
     place:setEnabled(canChange and (vessel ~= nil or target ~= nil))
-    dismantle:setVisible(true)
-    dismantle:setEnabled(canChange and gem ~= nil and gem.locked ~= 1 and vessel == nil)
+    local reasons = {}
+    if gem and not premium then
+        table.insert(reasons, tr('Your account must have Premium status to place or remove gems from Vessels.'))
+    end
+    if gem and not inZone then
+        table.insert(reasons, tr('You must be inside a protection zone to place or remove gems from Vessels.'))
+    end
     if gem and not vessel and not target then
-        place:setTooltip(tr('There is no free unlocked vessel for this gem.'))
-    else
-        place:setTooltip('')
+        table.insert(reasons, tr('There is no free unlocked vessel for this gem.'))
     end
-    if not gem then
-        dismantle:setTooltip('')
-    elseif gem.locked == 1 then
-        dismantle:setTooltip(tr('Before you can dismantle the gem, you must unlock it.'))
-    elseif vessel then
-        dismantle:setTooltip(tr('The gem must be removed from its Vessel before it can be dismantled.'))
-    elseif not canChange then
-        dismantle:setTooltip(tr('You must be inside a protection zone to dismantle gems.'))
-    else
-        dismantle:setTooltip('')
+    place:setTooltip(table.concat(reasons, '\n'))
+
+    -- the server still has a gem in its vessel until the changes are applied
+    local applied = gem and not (WheelOfDestiny.serverState and
+        table.find(WheelOfDestiny.serverState.equipedGems, gem.gemID))
+    reasons = {}
+    if gem then
+        if not premium then
+            table.insert(reasons, tr('Your account must have Premium status to dismantle gems.'))
+        end
+        if not inZone then
+            table.insert(reasons, tr('You must be inside a protection zone to dismantle gems.'))
+        end
+        if vessel then
+            table.insert(reasons, tr('The gem must be removed from its Vessel before it can be dismantled.'))
+        elseif not applied then
+            table.insert(reasons, tr('Before you can dismantle the gem, you must apply the changes to your vessel configuration.'))
+        end
+        if gem.locked == 1 then
+            table.insert(reasons, tr('Before you can dismantle the gem, you must unlock it.'))
+        end
     end
+    dismantle:setVisible(true)
+    dismantle:setEnabled(gem ~= nil and #reasons == 0)
+    dismantle:setTooltip(table.concat(reasons, '\n'))
 
     place.onClick = function()
         if vessel then
@@ -606,6 +560,12 @@ local function drawGems()
         local card = g_ui.createWidget('AtelierCard', list)
         local locker = card:getChildById('locker')
         locker:setChecked(gem.locked == 1)
+        -- canBeChanged of SkillWheelGemAtelierPage.qml: the lock only works in a protection zone
+        local inZone = WheelOfDestiny.changeState == 1
+        locker:setEnabled(inZone)
+        locker:setOpacity(inZone and 1 or 0.6)
+        locker:setTooltip(inZone and tr('Click to lock or unlock your gems.') or
+            tr('You must be inside a protection zone to lock or unlock gems.'))
         locker.onClick = function()
             g_game.gemAction(3, gem.gemID, 0)
         end
@@ -618,7 +578,13 @@ local function drawGems()
         fitMods(card:getChildById('mods'))
         card:getChildById('selection'):setVisible(gem.gemID == selectedGem)
         card.onClick = function()
-            selectedGem = gem.gemID
+            -- a click on the chosen gem lets it go; a gem of a vessel also chooses the vessel
+            if selectedGem == gem.gemID then
+                selectedGem, selectedVessel = nil, nil
+            else
+                selectedGem = gem.gemID
+                selectedVessel = GemVessels.vesselOfGem(gem.gemID) or selectedVessel
+            end
             GemAtelier.refresh()
         end
         for _, child in ipairs(card:getChildById('mods'):getChildren()) do
@@ -682,11 +648,14 @@ local function drawRevelation()
         if owned[quality] < 1 then
             table.insert(reasons, tr(GemStaticTooltips[1]))
         end
-        if WheelOfDestiny.changeState ~= 1 then
-            table.insert(reasons, tr(GemStaticTooltips[2]))
-        end
         if #(WheelOfDestiny.atelierGems or {}) >= MAX_GEMS then
             table.insert(reasons, tr(GemStaticTooltips[3]))
+        end
+        if not WheelOfDestiny.isPremium() then
+            table.insert(reasons, tr('Your account must have Premium status to reveal gems.'))
+        end
+        if WheelOfDestiny.changeState ~= 1 then
+            table.insert(reasons, tr(GemStaticTooltips[2]))
         end
 
         local button = row:getChildById('button')

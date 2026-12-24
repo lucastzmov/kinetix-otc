@@ -10,6 +10,18 @@ local updateWaitEvent
 local resendWaitEvent
 local loginEvent
 
+-- the connection to the game server is tried again by itself while the login was not accepted yet (client.exe 15.40):
+-- seconds before each new attempt, the last value for the ones after it
+local RETRY_DELAYS = { 1, 1, 1, 2, 4, 5 }
+local MAX_LOGIN_ATTEMPTS = 9
+local loginAttempts = 0
+local pendingLogin -- character of the login that waits for its answer
+
+-- window of a server that stopped answering, and the seconds before it closes the connection
+local NOT_RESPONDING_TIME = 60
+local notRespondingWindow
+local notRespondingEvent
+
 -- functionality
 local showHiddenCheckbox
 local showOutfitsCheckbox
@@ -48,13 +60,47 @@ local PINNED_CHARACTERS_SETTING = 'characterlist-pinned-characters'
 ]]
 local SHOW_PREMIUM_WIDGETS = true
 
--- The three benefits shown by the official 15.40 client (the same on every official print), with their icon in
--- premium-icons-32x32.png (index of the 32px cell).
+-- The benefits of client.exe 15.40: the key is also the 32px cell of premium-icons-32x32.png (there is no 13).
 local PREMIUM_BENEFITS = {
-    { text = 'Cast all powerful spells', icon = 2 },
-    { text = 'Create and lead powerful guilds', icon = 22 },
-    { text = 'No level cap while training your skills offline', icon = 1 },
+    [0] = 'Access Premium areas',
+    [1] = 'No level cap while training your skills offline',
+    [2] = 'Cast all powerful spells',
+    [3] = 'Tame mounts to travel faster',
+    [4] = 'Wear Premium outfits',
+    [5] = '50% XP boost for 3 hours every day',
+    [6] = 'Lose 30% less on death with a promotion',
+    [7] = 'Create Market offers',
+    [8] = 'Own and decorate houses',
+    [9] = 'Add up to 100 players to your VIP list',
+    [10] = 'Store up to 15,000 items in your depot',
+    [11] = 'Invite friends to private chats',
+    [12] = 'Get stronger with a promotion',
+    [14] = 'Fight in PvP and PvE arenas',
+    [15] = 'Use two prey slots for free',
+    [16] = 'Imbue items with stronger effects',
+    [17] = 'Get better daily rewards',
+    [18] = 'Use advanced analytics features',
+    [19] = 'Solve exclusive quests for the best rewards',
+    [20] = 'Benefit of priority login',
+    [21] = 'Use mighty summons',
+    [22] = 'Create and lead powerful guilds',
+    [23] = 'Earn addons to spice up outfits',
+    [24] = 'Be the first on new game worlds',
+    [25] = 'Regenerate even faster with a promotion.',
+    [26] = 'Get a skill bonus through loyalty',
+    [27] = 'Track up to 50 items',
+    [28] = 'Enhance your soul points with a promotion',
+    [29] = 'Add groups to organise your VIP list',
+    [30] = 'Track up to 20 quests',
+    [31] = 'Customise quick looting to your liking',
+    [32] = 'Use up to 6 charms at the same time',
+    [33] = 'Organise characters and creatures nearby in secondary battle lists',
+    [34] = 'Find teammates for your hunts and quests using the handy Team Finder',
+    [35] = 'Use the Wheel of Destiny to greatly increase your power!'
 }
+-- the first of the three is one of these
+local PREMIUM_MAIN_BENEFITS = { 0, 2, 4, 5, 1, 31 }
+local PREMIUM_BENEFITS_SHOWN = 3
 
 -- typing letters on the list selects the first character whose name starts with them (official behaviour)
 local SEARCH_RESET_DELAY = 250 -- official searchDelay
@@ -107,15 +153,30 @@ local function isPremiumAccount(account)
     return premDays ~= nil and premDays > 0
 end
 
+-- drawn each time the list opens: the first out of the main ones, the others out of all that are left
+function CharacterList.drawPremiumBenefits()
+    local drawn = { PREMIUM_MAIN_BENEFITS[math.random(#PREMIUM_MAIN_BENEFITS)] }
+    local left = {}
+    for id in pairs(PREMIUM_BENEFITS) do
+        if id ~= drawn[1] then
+            left[#left + 1] = id
+        end
+    end
+    while #drawn < PREMIUM_BENEFITS_SHOWN do
+        drawn[#drawn + 1] = table.remove(left, math.random(#left))
+    end
+    return drawn
+end
+
 local function setupPremiumBenefits()
     if not premiumBenefitsPanel then
         return
     end
-    for index, benefit in ipairs(PREMIUM_BENEFITS) do
+    for index, id in ipairs(CharacterList.drawPremiumBenefits()) do
         local widget = premiumBenefitsPanel:getChildById('premiumBenefit' .. index)
         if widget then
-            widget:getChildById('icon'):setImageClip(torect(string.format('%d 0 32 32', benefit.icon * 32)))
-            widget:getChildById('text'):setText(tr(benefit.text))
+            widget:getChildById('icon'):setImageClip(torect(string.format('%d 0 32 32', id * 32)))
+            widget:getChildById('text'):setText(tr((PREMIUM_BENEFITS[id]:gsub('%%', '%%%%'))))
         end
     end
 end
@@ -425,6 +486,7 @@ local function tryLogin(charInfo, tries)
         return
     end
 
+    pendingLogin = charInfo
     g_game.loginWorld(G.account, G.password, charInfo.worldName, charInfo.worldHost, charInfo.worldPort,
                       charInfo.characterName, G.authenticatorToken, G.sessionKey)
 
@@ -433,6 +495,7 @@ local function tryLogin(charInfo, tries)
     connect(loadBox, {
         onCancel = function()
             loadBox = nil
+            CharacterList.resetLoginAttempts()
             g_game.cancelLogin()
             CharacterList.show()
         end
@@ -456,17 +519,17 @@ function CharacterList.getWaitTimeText(remainingMs)
 end
 
 -- the height follows the texts, as in WaitDialog.qml
-local function fitWaitingWindow()
-    local height = waitingWindow:getPaddingTop() + waitingWindow:getPaddingBottom()
+local function fitWaitingWindow(window)
+    local height = window:getPaddingTop() + window:getPaddingBottom()
     for _, id in ipairs({ 'infoLabel', 'progressBar', 'timeLabel', 'separator', 'buttonAbort' }) do
-        local child = waitingWindow:getChildById(id)
+        local child = window:getChildById(id)
         if id == 'infoLabel' or id == 'timeLabel' then
             child:setHeight(child:getTextSize().height)
         end
         -- a sibling anchor starts on the last pixel of the one above
         height = height + child:getMarginTop() + child:getHeight() - (id == 'infoLabel' and 0 or 1)
     end
-    waitingWindow:setHeight(height)
+    window:setHeight(height)
 end
 
 local WAIT_TICK = 100
@@ -483,7 +546,7 @@ local function updateWait(timeStart, duration)
     -- official login_wait_delay "Trying to reconnect in %1." (15.40)
     waitingWindow:getChildById('timeLabel'):setText(tr('Trying to reconnect in %s.',
         CharacterList.getWaitTimeText(duration - elapsed)))
-    fitWaitingWindow()
+    fitWaitingWindow(waitingWindow)
 
     if elapsed < duration then
         updateWaitEvent = scheduleEvent(function()
@@ -504,6 +567,7 @@ local function getLoginInfo(row)
 end
 
 local function resendWait()
+    resendWaitEvent = nil
     if waitingWindow then
         waitingWindow:destroy()
         waitingWindow = nil
@@ -513,7 +577,9 @@ local function resendWait()
             updateWaitEvent = nil
         end
 
-        if charactersWindow then
+        if loginAttempts > 0 and pendingLogin then
+            tryLogin(pendingLogin)
+        elseif charactersWindow then
             local selected = characterList:getSelectedRow()
             if selected then
                 tryLogin(getLoginInfo(selected))
@@ -534,7 +600,86 @@ local function onLoginWait(message, time)
     resendWaitEvent = scheduleEvent(resendWait, time * 1000)
 end
 
+function CharacterList.resetLoginAttempts()
+    loginAttempts = 0
+    pendingLogin = nil
+end
+
+-- true when the failed attempt is followed by another one; after the last the error is shown
+local function retryLogin()
+    if not pendingLogin then
+        return false
+    end
+    loginAttempts = loginAttempts + 1
+    if loginAttempts >= MAX_LOGIN_ATTEMPTS then
+        CharacterList.resetLoginAttempts()
+        return false
+    end
+    onLoginWait(tr('Failed to establish connection to the game server.\nFailed attempts so far: %d', loginAttempts),
+        RETRY_DELAYS[math.min(loginAttempts, #RETRY_DELAYS)])
+    return true
+end
+
+-- the server itself put the login on its waiting list: it was reached, so the failed attempts are over
+local function onServerLoginWait(message, time)
+    CharacterList.resetLoginAttempts()
+    onLoginWait(message, time)
+end
+
+local function closeNotResponding()
+    if notRespondingEvent then
+        removeEvent(notRespondingEvent)
+        notRespondingEvent = nil
+    end
+    if notRespondingWindow then
+        notRespondingWindow:destroy()
+        notRespondingWindow = nil
+    end
+end
+
+local function closeConnection()
+    closeNotResponding()
+    g_game.forceLogout()
+end
+
+local function updateNotResponding(timeStart)
+    notRespondingEvent = nil
+    if not notRespondingWindow then
+        return
+    end
+    local duration = NOT_RESPONDING_TIME * 1000
+    local elapsed = math.min(g_clock.millis() - timeStart, duration)
+    if elapsed >= duration then
+        closeConnection()
+        return
+    end
+    notRespondingWindow:getChildById('progressBar'):setValue(elapsed, 0, duration)
+    notRespondingWindow:getChildById('timeLabel'):setText(tr('Waiting another %s before closing.',
+        CharacterList.getWaitTimeText(duration - elapsed)))
+    fitWaitingWindow(notRespondingWindow)
+    notRespondingEvent = scheduleEvent(function()
+        updateNotResponding(timeStart)
+    end, WAIT_TICK)
+end
+
+-- the server stopped answering (or answers again): official wait window, "Abort" closes the connection at once.
+-- ASSUMED(15.40): how long the server is silent before the window opens; here it is the engine's own limit (5 s)
+function CharacterList.onConnectionFailing(failing)
+    closeNotResponding()
+    if not failing or not g_game.isOnline() then
+        return
+    end
+    notRespondingWindow = g_ui.displayUI('waitinglist')
+    notRespondingWindow:setId('notRespondingWindow')
+    notRespondingWindow:setText(tr('Warning'))
+    notRespondingWindow:getChildById('infoLabel'):setText(tr('Connection lost. Please wait.'))
+    notRespondingWindow:getChildById('buttonAbort').onClick = closeConnection
+    notRespondingWindow.onEscape = closeConnection
+    updateNotResponding(g_clock.millis())
+end
+
 function onGameLoginError(message)
+    CharacterList.resetLoginAttempts()
     CharacterList.destroyLoadBox()
     -- official caption of a login error (0x14, loginerror_caption, 15.40)
     errorBox = displayErrorBox(tr('Sorry'), trServerMessage(message))
@@ -551,7 +696,11 @@ end
 
 function onGameConnectionError(message, code)
     CharacterList.destroyLoadBox()
-    local connecting = g_game.getProtocolGame() and g_game.getProtocolGame():isConnecting()
+    -- a login that was never accepted is a connection that failed, not one that was lost
+    local connecting = pendingLogin ~= nil or g_game.getProtocolGame() and g_game.getProtocolGame():isConnecting()
+    if retryLogin() then
+        return
+    end
     errorBox = displayErrorBox(CharacterList.getConnectionErrorText(connecting, message, code))
     errorBox.onOk = function()
         errorBox = nil
@@ -630,13 +779,15 @@ function CharacterList.init()
         onMapReady = CharacterList.destroyLoadBox
     })
     connect(g_game, {
-        onLoginWait = onLoginWait
+        onLoginWait = onServerLoginWait
     })
     connect(g_game, {
         onGameEnd = CharacterList.onGameEnd
     })
     connect(g_game, {
-        onLogout = onLogout
+        onLogout = onLogout,
+        onGameStart = CharacterList.resetLoginAttempts,
+        onConnectionFailing = CharacterList.onConnectionFailing
     })
 
     if G.characters then
@@ -645,6 +796,7 @@ function CharacterList.init()
 end
 
 function CharacterList.terminate()
+    closeNotResponding()
     disconnect(g_game, {
         onLoginError = onGameLoginError
     })
@@ -658,13 +810,15 @@ function CharacterList.terminate()
         onMapReady = CharacterList.destroyLoadBox
     })
     disconnect(g_game, {
-        onLoginWait = onLoginWait
+        onLoginWait = onServerLoginWait
     })
     disconnect(g_game, {
         onGameEnd = CharacterList.onGameEnd
     })
     disconnect(g_game, {
-        onLogout = onLogout
+        onLogout = onLogout,
+        onGameStart = CharacterList.resetLoginAttempts,
+        onConnectionFailing = CharacterList.onConnectionFailing
     })
 
     if charactersWindow then
@@ -1041,6 +1195,7 @@ end
 
 function CharacterList.doLogin()
     removeAutoReconnectEvent()
+    CharacterList.resetLoginAttempts()
     local selected = characterList and characterList:getSelectedRow()
     if selected then
         local charInfo = getLoginInfo(selected)
@@ -1065,11 +1220,13 @@ end
 
 -- the connection may end while the map is still loading behind the "Connecting" box
 function CharacterList.onGameEnd()
+    closeNotResponding()
     CharacterList.destroyLoadBox()
     CharacterList.showAgain()
 end
 
 function CharacterList.cancelWait()
+    CharacterList.resetLoginAttempts()
     if waitingWindow then
         waitingWindow:destroy()
         waitingWindow = nil
