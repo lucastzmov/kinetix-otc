@@ -227,6 +227,10 @@ local function translateText(text)
     if whole then
         return whole
     end
+    -- already in the new language, set by its own module: its pieces must not be read as texts of the other languages
+    if current.plain[text] then
+        return
+    end
     if not text:find('\n', 1, true) then
         return translateLine(text)
     end

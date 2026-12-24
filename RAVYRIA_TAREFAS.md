@@ -40,6 +40,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Troca de idioma: um texto que já estava no idioma novo não é mais traduzido outra vez aos pedaços
 - [x] Traduções: espanhol, alemão, sueco e polonês completos. No português não faltava nenhum texto que precise de tradução
 - [x] CI: 62 suítes de `tests/lua` rodam a cada push. As que dependem dos arquivos do jogo continuam no `tools/run_lua_tests.ps1`. A compilação tenta de novo quando um site de bibliotecas recusa o download
 - [x] Suspeitas conferidas que não eram defeito do client:
