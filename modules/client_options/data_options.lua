@@ -840,6 +840,12 @@ return {
     },
     profile                           = {
         value = 1,
+        -- kept for the character, and the bot opens the storage of the new profile
+        action = function(value, options, controller, panels, extraWidgets)
+            if modules.client_profiles and modules.client_profiles.onProfileChange then
+                modules.client_profiles.onProfileChange(false, value)
+            end
+        end
     },
     rightJoystick                     = {
         value = false,

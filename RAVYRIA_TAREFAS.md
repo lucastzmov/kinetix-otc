@@ -15,7 +15,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade média
 
-- [ ] Trocar de perfil com o personagem online chama funções que não existem (`mods/client_profiles/profiles.lua:126`)
 - [ ] Esc na busca do Boss Cooldowns chama um método que não existe (`modules/game_analyser/classes/BossCooldown.lua:73`)
 - [ ] Loot Analyser chama `getPriceValue`, que não existe, quando o item chega sem preço (`modules/game_analyser/classes/LootAnalyser.lua:147`)
 - [ ] Action bar: se salvar falhar, o tratamento do erro também quebra (`modules/game_actionbar/logics/ApiJson.lua:526, 530`)
@@ -52,6 +51,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ## Falta testar no jogo
 
+- [ ] Trocar de perfil nas opções com o personagem online e ver se o bot acompanha
 - [ ] Baixar a última versão da `main` quando a lista terminar, com executável e módulos juntos
 - [ ] Botão XP Boost da barra de status: clicar e ver se a oferta abre
 - [ ] Atalhos personalizados: usar um de magia e um de texto, com o chat ligado e desligado
@@ -62,6 +62,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Trocar de perfil com o personagem online salva o perfil do personagem e atualiza o bot
 - [x] Weapon Proficiency: se o Apply falhar, as escolhas pendentes são limpas e o erro vai para o log
 - [x] Botão XP Boost da barra de status abre a oferta na Store
 - [x] Atalhos personalizados: "Assign Spell" e "Assign Text" voltam a funcionar

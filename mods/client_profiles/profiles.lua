@@ -19,14 +19,14 @@ end
 -- loads settings on character login
 function online()
   ChangedProfile = false
+  -- before any change of the option: it saves the profile of each character
+  load()
 
   -- startup arguments has higher priority than settings
   local index = getProfileFromStartupArgument()
   if index then
     setProfileOption(index)
   end
-
-  load()
 
   if not index then
     setProfileOption(getProfileFromSettings() or 1)
@@ -105,14 +105,15 @@ function offline()
 end
 
 -- profile change callback (called in options), saves settings & reloads given module configs
-function onProfileChange(offline)
+-- the option calls it before the setting is written: it gives the new value
+function onProfileChange(offline, profile)
   if not offline then
     if not g_game.isOnline() then return end
   -- had to apply some delay
     scheduleEvent(collectiveReload, 100)
   end
 
-  local currentProfile = g_settings.getNumber('profile')
+  local currentProfile = tonumber(profile) or g_settings.getNumber('profile')
   local index = g_game.getCharacterName()
 
   if index then
@@ -123,9 +124,9 @@ end
 
 -- collection of refresh functions from different modules
 function collectiveReload()
-  modules.game_topbar.refresh(true)
-  modules.game_actionbar.refresh(true)
-  modules.game_bot.refresh()
+  if modules.game_bot then
+    modules.game_bot.refresh()
+  end
 end
 
 -- json handlers
