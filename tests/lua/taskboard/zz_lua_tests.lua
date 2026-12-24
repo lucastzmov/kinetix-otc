@@ -683,5 +683,5 @@ function init()
             g_logger.warning(string.format('LUATEST SUMMARY passed=%d failed=%d', passed, failed))
             g_app.exit()
         end
-    end, 2500)
+    end, 6500) -- after the options and the inventory of the start, which would undo the fakes
 end

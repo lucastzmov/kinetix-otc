@@ -107,6 +107,16 @@ TaskBoardPreview < DarkField
     phantom: true
     visible: false
 
+  UIItem
+    id: secondItem
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 1
+    size: 32 32
+    virtual: true
+    phantom: true
+    visible: false
+
   UIWidget
     id: image
     anchors.centerIn: parent

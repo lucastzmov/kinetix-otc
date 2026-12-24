@@ -45,9 +45,15 @@ local function drawPreview(self, preview, item)
     elseif item.previewType == 'item' then
         local thingType = g_things.getThingType(item.itemId, ThingCategoryItem)
         local big = thingType and (thingType:getWidth() > 1 or thingType:getHeight() > 1)
-        preview.item:setSize(big and { width = 62, height = 62 } or { width = 32, height = 32 })
+        local pair = (item.secondItemId or 0) > 0
+        preview.item:setSize(big and not pair and { width = 62, height = 62 } or { width = 32, height = 32 })
         preview.item:setItemId(item.itemId)
+        -- an offer of two items: one at the top left, the other at the bottom right
+        preview.item:setMarginRight(pair and 16 or 0)
+        preview.item:setMarginBottom(pair and 16 or 0)
         preview.item:setVisible(true)
+        preview.secondItem:setItemId(pair and item.secondItemId or 0)
+        preview.secondItem:setVisible(pair)
     elseif item.previewType == 'icon' then
         local size = item.imageSize or 62
         preview.image:setSize({ width = size, height = size })
@@ -342,6 +348,7 @@ function TaskBoardController:parseShopItem(raw)
         end
     elseif offerType == SHOP_OFFER_TYPE_ITEM or offerType == SHOP_OFFER_TYPE_ITEM_DOUBLE then
         data.itemId = tonumber(raw.itemId) or 0
+        data.secondItemId = offerType == SHOP_OFFER_TYPE_ITEM_DOUBLE and tonumber(raw.secondItemId) or 0
         data.previewType = data.itemId > 0 and 'item' or nil
     elseif offerType == SHOP_OFFER_TYPE_BONUS_PROMOTION then
         local defaults = SHOP_BONUS_DEFAULTS[SHOP_OFFER_TYPE_BONUS_PROMOTION] or {}

@@ -4622,6 +4622,7 @@ namespace
             { "lookType", std::to_string(item.lookType) },
             { "lookAddons", std::to_string(item.lookAddons) },
             { "itemId", std::to_string(item.itemId) },
+            { "secondItemId", std::to_string(item.secondItemId) },
             { "maxPurchases", std::to_string(item.maxPurchases) },
             { "currentPurchases", std::to_string(item.currentPurchases) },
             { "nextCost", std::to_string(item.nextCost) },
@@ -4881,8 +4882,7 @@ void ProtocolGame::parseTaskBoardShopData(const InputMessagePtr& msg)
             }
 
             if (offerType == Otc::TASK_BOARD_SHOP_OFFER_ITEM_DOUBLE) {
-                // TODO(winter-2025 follow-up): second item id (double bundle) is not yet used by UI.
-                msg->getU32();
+                item.secondItemId = msg->getU32();
             }
 
             item.price = msg->getU32();

@@ -183,6 +183,7 @@ struct TaskBoardShopItemData
     uint32_t lookType{ 0 };
     uint8_t lookAddons{ 0 };
     uint32_t itemId{ 0 };
+    uint32_t secondItemId{ 0 }; // offer of two items
     uint16_t maxPurchases{ 0 };
     uint16_t currentPurchases{ 0 };
     uint32_t nextCost{ 0 };
