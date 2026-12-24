@@ -19,7 +19,6 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade baixa
 
-- [ ] Três nomes não cabem na lista de Hotkeys
 - [ ] Task Board: mostrar o segundo item das ofertas duplas (`src/client/protocolgameparse.cpp:4884`)
 - [ ] Notícias do jogo: o client recebe e ignora (`src/client/protocolgameparse.cpp:5258`)
 - [ ] Traduções: faltam 3 textos em português e cerca de 2.500 em cada um: espanhol, alemão, polonês e sueco
@@ -57,6 +56,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ### 24/12/2026
 
+- [x] Hotkeys: o nome só é cortado quando não cabe na coluna, e o texto inteiro aparece na dica
 - [x] Chamadas quebradas em código sem uso retiradas ou corrigidas
 - [x] O log da sessão anterior fica guardado em `otclient.previous.log`
 - [x] Action bar: se salvar falhar, o erro vai para o log

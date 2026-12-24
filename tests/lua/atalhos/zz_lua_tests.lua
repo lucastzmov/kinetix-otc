@@ -346,7 +346,10 @@ local function run()
     test('the names fit in the list and are translated', function()
         local label, cut = g_ui.createWidget('KeybindsTableColumn', rootWidget), {}
         for _, keybind in pairs(Keybind.defaultKeybinds) do
-            label:setText(tr(keybind.category) .. ': ' .. tr(keybind.action))
+            -- a name wider than the column is cut and shown whole in the tooltip
+            local name = tr(keybind.category) .. ': ' .. tr(keybind.action)
+            local length = modules.client_options.fitKeybindName(name)
+            label:setText(name:sub(1, length) .. (length < #name and '...' or ''))
             if label:getTextSize().width > 284 then cut[#cut + 1] = label:getText() end
         end
         label:destroy()

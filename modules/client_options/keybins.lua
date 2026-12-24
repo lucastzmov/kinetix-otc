@@ -1,4 +1,4 @@
-local actionNameLimit = 39
+local ACTION_NAME_WIDTH = 284 -- text of the first column of the table (290)
 local changedOptions = {}
 local changedKeybinds = {}
 local changedHotkeys = {}
@@ -767,16 +767,32 @@ function updateKeybinds()
     end
 end
 
+-- how many characters of the name fit in the column, with room for the "..." when it is cut
+function fitKeybindName(text)
+    local label = g_ui.createWidget('KeybindsTableColumn', rootWidget)
+    label:setText(text)
+    local length = text:len()
+    if label:getTextSize().width > ACTION_NAME_WIDTH then
+        repeat
+            length = length - 1
+            label:setText(text:sub(1, length) .. '...')
+        until length == 0 or label:getTextSize().width <= ACTION_NAME_WIDTH
+    end
+    label:destroy()
+    return length
+end
+
 function addKeybind(category, action, primary, secondary)
     local rawText = keybindName(category, action)
     local categoryColor = keybindColor('Category')
     local text = string.format('[color=%s]%s:[/color] %s', categoryColor, tr(category), tr(action))
     local tooltip = nil
 
-    if rawText:len() > actionNameLimit then
+    local length = fitKeybindName(rawText)
+    if length < rawText:len() then
         tooltip = rawText
-        -- the colour codes ("[color=...]" and "[/color]") do not count in the limit
-        text = text:sub(1, actionNameLimit + #string.format('[color=%s]', categoryColor) + 8) .. '...'
+        -- the colour codes ("[color=...]" and "[/color]") do not count in the length
+        text = text:sub(1, length + #string.format('[color=%s]', categoryColor) + 8) .. '...'
     end
 
     local row = panels.keybindsPanel.tablePanel.keybinds:addRow({ {
