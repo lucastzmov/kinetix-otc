@@ -973,32 +973,26 @@ function Keybind.hotkeyCallback(hotkeyId, chatMode)
   elseif action == HOTKEY_ACTION.USE then
     g_game.useInventoryItem(data.itemId)
   elseif action == HOTKEY_ACTION.TEXT then
-    if modules.game_console.setHotkeyText(hotkey.data.text) then
+    if modules.game_console.setHotkeyText(data.text) then
       return
     end
-    if modules.game_interface.isChatVisible() then
-      modules.game_console.setTextEditText(hotkey.data.text)
-    end
+    -- the next tick: the character of the key itself does not land in the field
+    scheduleEvent(function()
+      if not modules.game_console.isChatEnabled() then
+        modules.game_console.switchChatOnCall()
+      end
+      modules.game_console.setTextEditText(data.text)
+    end, 1)
   elseif action == HOTKEY_ACTION.TEXT_AUTO then
     -- with the NPC dialog open the text goes to the NPC
-    if modules.game_npctrade and modules.game_npctrade.isNpcDialogOpen and modules.game_npctrade.isNpcDialogOpen() then
-      modules.game_console.sendNpcMessage(hotkey.data.text)
-    elseif modules.game_interface.isChatVisible() then
-      modules.game_console.sendMessage(hotkey.data.text)
-    else
-      g_game.talk(hotkey.data.text)
-    end
+    modules.game_console.sendHotkeyText(data.text)
   elseif action == HOTKEY_ACTION.SPELL then
     local text = data.words
     if data.parameter then
       text = text .. " " .. data.parameter
     end
 
-    if modules.game_interface.isChatVisible() then
-      modules.game_console.sendMessage(text)
-    else
-      g_game.talk(text)
-    end
+    modules.game_spellaim.castSpell(text)
   end
 end
 
