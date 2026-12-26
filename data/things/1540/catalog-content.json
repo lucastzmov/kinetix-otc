@@ -1,7 +1,7 @@
 [
   {
     "type": "appearances",
-    "file": "appearances-68530056b52c20191fae55ad8c7b3fbc0b6e15b2b8317b8ca4aef777869c3aa0.dat"
+    "file": "appearances-80c684f2a8cd661de31e7250ed2f1182e7e3a44998b3ac6af466bfbe9c56f464.dat"
   },
   {
     "type": "staticdata",
@@ -41713,7 +41713,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-73bbf33806797fed1d9c80b336a35d8445d4cb52665a35d549daf588f39bf073.bmp.lzma",
+    "file": "sprites-31b42432acde3922fa2059db1a44576d7b5ced38d062a7bb126c9646dc220a6c.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308372,
     "lastspriteid": 308407,
@@ -41721,7 +41721,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-b20cd42860fe6e72503180e0936c4af104c748a0f2c3849229e7e360e464fd69.bmp.lzma",
+    "file": "sprites-bf54e23e78e613f107a62a434662a609c8b6d0ea6a59628f8fe54b1e253bbe71.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308408,
     "lastspriteid": 308443,
@@ -41729,7 +41729,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-251efe9cf764391533ebd2acebbcd0f3cbd868006ddfbc9f3baae4a5ec557773.bmp.lzma",
+    "file": "sprites-96d1f8acf50d2a7a917322868b179cbc4236d79a030bf8ad288ddacefb20b65d.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308444,
     "lastspriteid": 308479,
@@ -41737,7 +41737,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-7518ee797334e7d5c9638d1e94f14fd65fe341bfb35fcd5f1c28242acf69d1ff.bmp.lzma",
+    "file": "sprites-5dd5edc9e625f1af0dba8b709aa27def1a2fbe5a490df805ecc657f04eb4221d.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308480,
     "lastspriteid": 308515,
@@ -41745,7 +41745,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-5e1ba298669f5f6ca7b39d31ad4b4a832d4ddd211662b1643512da7db50cd1ed.bmp.lzma",
+    "file": "sprites-c0e3db46d31edb1fb1556d7b3b4f651104844047d79e9eaa2d81e4282bea9531.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308516,
     "lastspriteid": 308551,
@@ -41753,7 +41753,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-d9d5f17b57753918cd1de7e83a9aed8f11a8bd4c32bf2848a0efd4de24178d9c.bmp.lzma",
+    "file": "sprites-e5cd8ce811a03018b09f3b161a9c78acd0cc5358b506ca83940582775ec9bfc6.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308552,
     "lastspriteid": 308587,
@@ -41761,7 +41761,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-6fb1a638a9f6001fd2b5ca574c31ec7d4016460228d45e680e1c12908c84de2b.bmp.lzma",
+    "file": "sprites-e80cf825094cd3524db774dea1ce3ceb024b8e4ddf756e9018fb0c791967eca7.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308588,
     "lastspriteid": 308623,
@@ -41769,7 +41769,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-c58afa34f816d69ff5601748db5c3054f4ebb15379b9228a11f89f002c702885.bmp.lzma",
+    "file": "sprites-d5796938a9e68c7034887eb49250341fa6412f8fc730cc2f169980eb1d909dab.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308624,
     "lastspriteid": 308659,
@@ -41777,7 +41777,7 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-96f94eb793d43e8e7ef51c5dadc2ddb6525b67660371707620a01254eaefc5c9.bmp.lzma",
+    "file": "sprites-f667e5728859fd8b5972c6c5b6dd8a26abacfeb1845f4253886d2771ef85c357.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308660,
     "lastspriteid": 308695,
@@ -41785,10 +41785,10 @@
   },
   {
     "type": "sprite",
-    "file": "sprites-639bc47ca8a5dfa38994673ea3fc5cfe3d5f6ba9419f7a8e87d7d40e4bfb0a09.bmp.lzma",
+    "file": "sprites-aac8d378eb1e1301b08ecba8ea3e86ceabd8402597a48f3754e97ab52f910f8e.bmp.lzma",
     "spritetype": 3,
     "firstspriteid": 308696,
-    "lastspriteid": 308711,
+    "lastspriteid": 308715,
     "area": 0
   }
 ]
