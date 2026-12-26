@@ -1,8 +1,8 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 26/12/2026. São **996 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **996 itens** com o visual trocado e **7 itens novos** no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
-Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis continuam os originais.
+Nos itens que já existiam, só o visual mudou. Outfits, efeitos e mísseis continuam os originais.
 
 ## Resumo
 
@@ -41,6 +41,7 @@ Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis c
 | Rampas de pedra | 17 |
 | Pilar de pedra e escada 438 | 6 |
 | Grade do portão | 4 |
+| Bandeiras (itens novos) | 7 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -536,6 +537,20 @@ Em ferro velho.
 |---|---|
 | 8569 a 8570 | gate |
 | 8616 a 8617 | gate |
+
+## Bandeiras (itens novos)
+
+Itens novos, que não existem nos assets originais. Roxo ou azul, com o R dourado, madeira padrão e ferro. Por enquanto só existem no client: o servidor ainda não conhece esses IDs, e os nomes abaixo são só descrições.
+
+| Client ID | Nome |
+|---|---|
+| 46731 | estandarte roxo de parede |
+| 46732 | bandeira roxa em mastro, virada para o leste |
+| 46733 | bandeira azul em mastro, virada para o leste |
+| 46734 | bandeira roxa em mastro, virada para o sul |
+| 46735 | bandeira azul em mastro, virada para o sul |
+| 46736 | varal de flâmulas roxas, na vertical |
+| 46737 | varal de flâmulas roxas, na horizontal |
 
 ## Teias
 
