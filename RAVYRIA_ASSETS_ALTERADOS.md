@@ -1,6 +1,6 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 25/12/2026. São **877 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **913 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
 Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis continuam os originais.
 
@@ -30,10 +30,12 @@ Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis c
 | Telhados de telha | 54 |
 | Piso de madeira clara (464) | 13 |
 | Paredes de calcário e pedra bruta | 63 |
-| Escadas de pedra e piso 436 | 6 |
+| Escadas de pedra e piso 436 | 8 |
 | Paredes com vigas, janelas e portas | 47 |
 | Telhados de palha | 13 |
 | Parede de pedra 1450 | 34 |
+| Telhado de troncos | 21 |
+| Escadas de madeira e de corda | 13 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -391,6 +393,7 @@ Pedra cinza.
 | Client ID | Nome |
 |---|---|
 | 436 | stone floor |
+| 566 a 567 | stairs |
 | 1977 a 1978 | stone stairs |
 | 10206 | stone stairs |
 | 12293 | magic tile |
@@ -439,6 +442,34 @@ Nosso cinza, com janelas e vitrais. Inclui a parede rachada 5145.
 | 1472 a 1480 | stone wall |
 | 5145 | framework wall |
 | 5518 a 5519 | stone wall |
+
+## Telhado de troncos
+
+Na madeira padrão.
+
+| Client ID | Nome |
+|---|---|
+| 1177 a 1196 | wooden roof |
+| 25751 | wood tile |
+
+## Escadas de madeira e de corda
+
+Escadas, escadas de mão e alçapões na madeira padrão. A corda ficou igual.
+
+| Client ID | Nome |
+|---|---|
+| 5258 a 5259 | stairs |
+| 5542 | rope-ladder |
+| 5544 | trapdoor |
+| 7053 | trapdoor |
+| 7768 | trapdoor |
+| 7771 | ladder |
+| 9116 | ladder |
+| 12799 | ladder |
+| 21365 | stairs |
+| 31262 | ladder |
+| 34166 | trapdoor |
+| 35908 | (sem nome) |
 
 ## Teias
 
