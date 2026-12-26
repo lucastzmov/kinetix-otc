@@ -1,6 +1,6 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 26/12/2026. São **913 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **992 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
 Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis continuam os originais.
 
@@ -36,6 +36,10 @@ Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis c
 | Parede de pedra 1450 | 34 |
 | Telhado de troncos | 21 |
 | Escadas de madeira e de corda | 13 |
+| Corrimãos e colunas de varanda | 26 |
+| Paredes, ameias e torres 8454 a 8483 | 30 |
+| Rampas de pedra | 17 |
+| Pilar de pedra e escada 438 | 6 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -470,6 +474,58 @@ Escadas, escadas de mão e alçapões na madeira padrão. A corda ficou igual.
 | 31262 | ladder |
 | 34166 | trapdoor |
 | 35908 | (sem nome) |
+
+## Corrimãos e colunas de varanda
+
+Na madeira padrão.
+
+| Client ID | Nome |
+|---|---|
+| 5253 a 5254 | wooden railing |
+| 5314 a 5319 | wooden railing |
+| 5320 a 5330 | wooden column |
+| 5503 | wooden column |
+| 5520 | wooden railing |
+| 7095 a 7096 | wooden railing |
+| 28496 | wooden wall |
+| 28498 | wooden wall |
+| 28500 | wooden wall |
+
+## Paredes, ameias e torres 8454 a 8483
+
+Nosso cinza, com a faixa do meio em pedra mais escura. A grade das ameias ficou no tom da madeira.
+
+| Client ID | Nome |
+|---|---|
+| 8454 a 8470 | stone wall |
+| 8471 a 8476 | stone railing |
+| 8477 a 8483 | small tower |
+
+## Rampas de pedra
+
+Nosso cinza.
+
+| Client ID | Nome |
+|---|---|
+| 1950 a 1957 | ramp |
+| 7887 | ramp |
+| 11365 | ramp |
+| 20124 | stairs |
+| 20333 a 20336 | stairs |
+| 27629 | ramp |
+| 34165 | ramp |
+
+## Pilar de pedra e escada 438
+
+Pilar no nosso cinza e borda da escada em pedra escura.
+
+| Client ID | Nome |
+|---|---|
+| 437 a 438 | stairs |
+| 2263 | stone pillar |
+| 2264 | broken stone pillar |
+| 8690 | stairs |
+| 22157 | ramp |
 
 ## Teias
 
