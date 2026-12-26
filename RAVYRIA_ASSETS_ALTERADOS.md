@@ -540,17 +540,17 @@ Em ferro velho.
 
 ## Bandeiras (itens novos)
 
-Itens novos, que não existem nos assets originais. Roxo ou azul, com o R dourado, madeira padrão e ferro. Por enquanto só existem no client: o servidor ainda não conhece esses IDs, e os nomes abaixo são só descrições.
+Itens novos, que não existem nos assets originais. Roxo ou azul, com o R dourado, madeira padrão e ferro. Os itens novos usam só a faixa de IDs 64000 a 65499, longe dos oficiais, para nenhuma atualização do Canary ou do Tibia substituir. Os nomes abaixo são descrições; no jogo eles têm nome em inglês, como purple banner.
 
 | Client ID | Nome |
 |---|---|
-| 46731 | estandarte roxo de parede |
-| 46732 | bandeira roxa em mastro, virada para o leste |
-| 46733 | bandeira azul em mastro, virada para o leste |
-| 46734 | bandeira roxa em mastro, virada para o sul |
-| 46735 | bandeira azul em mastro, virada para o sul |
-| 46736 | varal de flâmulas roxas, na vertical |
-| 46737 | varal de flâmulas roxas, na horizontal |
+| 64000 | estandarte roxo de parede |
+| 64001 | bandeira roxa em mastro, virada para o leste |
+| 64002 | bandeira azul em mastro, virada para o leste |
+| 64003 | bandeira roxa em mastro, virada para o sul |
+| 64004 | bandeira azul em mastro, virada para o sul |
+| 64005 | varal de flâmulas roxas, na vertical |
+| 64006 | varal de flâmulas roxas, na horizontal |
 
 ## Teias
 
