@@ -1,6 +1,6 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 26/12/2026. São **996 itens** com o visual trocado e **7 itens novos** no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **1075 itens** com o visual trocado e **7 itens novos** no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
 Nos itens que já existiam, só o visual mudou. Outfits, efeitos e mísseis continuam os originais.
 
@@ -42,6 +42,8 @@ Nos itens que já existiam, só o visual mudou. Outfits, efeitos e mísseis cont
 | Pilar de pedra e escada 438 | 6 |
 | Grade do portão | 4 |
 | Bandeiras (itens novos) | 7 |
+| Paredes de pedra 7645 (Targuna) | 77 |
+| Lampião de bambu | 2 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -551,6 +553,38 @@ Itens novos, que não existem nos assets originais. Roxo ou azul, com o R dourad
 | 64004 | bandeira azul em mastro, virada para o sul |
 | 64005 | varal de flâmulas roxas, na vertical |
 | 64006 | varal de flâmulas roxas, na horizontal |
+
+## Paredes de pedra 7645 (Targuna)
+
+Na nossa pedra cinza, com arcos, pilares e portas na nossa madeira; joias e ouro iguais.
+
+| Client ID | Nome |
+|---|---|
+| 7645 a 7695 | stone wall |
+| 7704 a 7707 | buttress |
+| 7708 a 7710 | stone pillar |
+| 7711 a 7712 | closed door |
+| 7713 | open door |
+| 7714 a 7715 | closed door |
+| 7716 | open door |
+| 7717 | closed door |
+| 7718 | open door |
+| 7719 | closed door |
+| 7720 | open door |
+| 7721 | closed door |
+| 7722 | open door |
+| 7723 | closed door |
+| 7724 | open door |
+| 7725 a 7728 | gate of expertise |
+| 44569 | (sem nome) |
+
+## Lampião de bambu
+
+Ferro velho, nossa madeira e luz roxa void.
+
+| Client ID | Nome |
+|---|---|
+| 2116 a 2117 | bamboo lamp |
 
 ## Teias
 
