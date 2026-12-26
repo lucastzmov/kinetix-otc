@@ -1,6 +1,6 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 26/12/2026. São **992 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **996 itens** com o visual trocado no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
 Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis continuam os originais.
 
@@ -40,6 +40,7 @@ Só o visual mudou: nenhum item novo foi criado, e outfits, efeitos e mísseis c
 | Paredes, ameias e torres 8454 a 8483 | 30 |
 | Rampas de pedra | 17 |
 | Pilar de pedra e escada 438 | 6 |
+| Grade do portão | 4 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -526,6 +527,15 @@ Pilar no nosso cinza e borda da escada em pedra escura.
 | 2264 | broken stone pillar |
 | 8690 | stairs |
 | 22157 | ramp |
+
+## Grade do portão
+
+Em ferro velho.
+
+| Client ID | Nome |
+|---|---|
+| 8569 a 8570 | gate |
+| 8616 a 8617 | gate |
 
 ## Teias
 
