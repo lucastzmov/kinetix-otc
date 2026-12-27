@@ -180,7 +180,7 @@ step(function()
     test('13-10 Help page: official buttons and texts', function()
         eq(ui().selectedOption, page('miscHelp'), 'Help page from the simple menu')
         local expected = {
-            clientHelpButton = 'Client Help', compendiumButton = 'Compendium', ruleViolationsButton = 'Rule Violations',
+            clientHelpButton = 'Client Help', ruleViolationsButton = 'Rule Violations',
             manualButton = 'Manual', faqButton = 'FAQ', infoButton = 'Info', exportAllButton = 'Export All Options',
             exportMinimapButton = 'Export Minimap', importButton = 'Import Options/Minimap',
             resetAllButton = 'Reset All Options'
@@ -195,10 +195,9 @@ step(function()
             'Export tooltip')
     end)
     test('13-10 Help page fits', function() columnFits(page('miscHelp')) end)
-    test('13-10 Client Help and Compendium only in game', function()
+    test('13-10 Client Help only in game', function()
         local online = g_game.isOnline()
         eq(find('miscHelp', 'clientHelpRow'):isExplicitlyVisible(), online, 'Client Help')
-        eq(find('miscHelp', 'compendiumRow'):isExplicitlyVisible(), online, 'Compendium')
     end)
     test('13-10 Rule Violations: official caption and text', function()
         options.showRuleViolationsText()

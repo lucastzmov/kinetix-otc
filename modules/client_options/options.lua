@@ -478,9 +478,9 @@ function refreshHelpPage()
     if not page then
         return
     end
-    -- controller.isInGame: Client Help and Compendium only while logged in
+    -- controller.isInGame: Client Help only while logged in
     local online = g_game.isOnline()
-    for _, id in ipairs({ 'clientHelpRow', 'inGameSpacer', 'compendiumRow' }) do
+    for _, id in ipairs({ 'clientHelpRow', 'inGameSpacer' }) do
         local widget = page:recursiveGetChildById(id)
         if widget then
             widget:setVisible(online)
@@ -495,12 +495,6 @@ function startClientHelp()
     end
     hide()
     modules.game_lenshelp.startLensHelp()
-end
-
-function showCompendium()
-    if modules.game_compendium and modules.game_compendium.show then
-        modules.game_compendium.show()
-    end
 end
 
 function showRuleViolationsText()

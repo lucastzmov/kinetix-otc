@@ -1,5 +1,5 @@
 // Help (OptionsPageHelp.qml): duas molduras TibiaFrame1PixelDown com botoes de buttonWidthWidest e o "i" na ponta da
-// linha. Client Help e Compendium so aparecem em jogo (controller.isInGame); a linha vazia entre eles tambem soma um
+// linha. Client Help so aparece em jogo (controller.isInGame); a linha vazia depois dele tambem soma um
 // espacamento. O Export/Import abre o seletor de arquivo do sistema (zip, options.lua). Do projeto: Clear Cache, numa terceira moldura.
 
 HelpButton < TibiaButton
@@ -29,14 +29,6 @@ OptionPage
         id: inGameSpacer
         height: 0
         phantom: true
-      OptionRow
-        id: compendiumRow
-        HelpButton
-          id: compendiumButton
-          !text: tr('Compendium')
-          @onClick: modules.client_options.showCompendium()
-        OptionInfo
-          !tooltip: tr('This button opens the Compendium dialog. Here you can find short summaries of various Tibia topics, game features and content.')
       OptionRow
         HelpButton
           id: ruleViolationsButton
