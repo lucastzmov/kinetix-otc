@@ -21,7 +21,7 @@ CORE, LILAC, VOID, DEEP = (226, 190, 255), (190, 124, 250), (160, 72, 246), (104
 
 # first frame, frames alive, angle of the foot, turns around the body, height of both ends, radius
 BOLTS = [
-    (0, 9, 0.2, 0.42, 0, 17, 13), (8, 9, 3.4, -0.36, 1, 15, 13), (16, 9, 1.7, -0.44, 0, 18, 13), (24, 9, 5.2, 0.38, 1, 16, 13),
+    (0, 9, 0.2, 0.46, 0, 29, 13), (8, 9, 3.4, -0.40, 1, 27, 13), (16, 9, 1.7, -0.48, 0, 30, 13), (24, 9, 5.2, 0.42, 1, 28, 13),
 ]
 
 
@@ -33,7 +33,7 @@ def place(angle, height, radius):
 def jagged(rng, bolt, spread):
     """Points of a bolt, from the foot to the top: (screen, in front of the creature)."""
     _, _, foot, turns, low, high, radius = bolt
-    count, points = 11, []
+    count, points = 14, []
     for k in range(count + 1):
         t = k / count
         p, front = place(foot + TAU * turns * t + rng.uniform(-0.10, 0.10), low + (high - low) * t,
@@ -92,7 +92,7 @@ def paint(frame):
     # embers that rise
     for k in range(3):
         life = (frame / FRAMES + k * 0.37) % 1
-        p, front = place(k * 2.4 + life, 2 + 16 * life, 13 - 2 * life)
+        p, front = place(k * 2.4 + life, 2 + 26 * life, 13 - 2 * life)
         x, y = np.round(p)
         draws[front].point((x, y), fill=(*(LILAC if life < 0.4 else VOID), 255 if life < 0.75 else 140))
 
