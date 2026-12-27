@@ -149,6 +149,7 @@ function mapController:onInit()
     self.ui.minimapBorder.minimap:getChildById('zoomInButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('zoomOutButton'):hide()
     self.ui.minimapBorder.minimap:getChildById('resetButton'):hide()
+    MapView.init()
 end
 
 function mapController:onGameStart()
@@ -199,6 +200,7 @@ function mapController:onGameEnd()
 end
 
 function mapController:onTerminate()
+    MapView.terminate()
     for _, hotkey in ipairs(MINIMAP_HOTKEYS) do
         Keybind.delete('Minimap', hotkey[1])
     end
@@ -288,6 +290,8 @@ end
 
 function extendedView(extendedView)
     if extendedView then
+        -- back to the main right panel before the block is let loose
+        MapView.setExtended(true)
         if not iconTopMenu then
             iconTopMenu = modules.client_topmenu.addTopRightToggleButton('miniMap', tr('Show miniMap'),
                 '/images/topbuttons/minimap', toggle)
@@ -310,6 +314,14 @@ function extendedView(extendedView)
 
     end
     mapController.ui:setFreeMoving(extendedView)
+    if not extendedView then
+        -- after the other blocks are back in the main right panel
+        addEvent(function()
+            if mapController.ui and not iconTopMenu then
+                MapView.setExtended(false)
+            end
+        end)
+    end
 end
 
 function toggle()

@@ -1,3 +1,37 @@
+// Map View (mapview.lua): panel over the right sidebars that the minimap fills
+MapViewPanel < UIWidget
+  id: mapViewPanel
+  anchors.top: parent.top
+  anchors.right: parent.right
+  size: 176 200
+  image-source: /images/ui/2pixel-up-frame-borderimage
+  image-border: 4
+  focusable: false
+  phantom: false
+  visible: false
+
+  TibiaText
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 15
+    text-align: center
+    phantom: true
+    !text: tr('Map View')
+
+  ResizeBorder
+    id: resizeBorder
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 5
+
+// button that lies on the map in the Map View
+MapViewButton < TibiaIconButton
+  size: 20 20
+  visible: false
+
 TibiaSidebarPanel
   id: mainmappanel
   &panelHeight: 117
@@ -61,3 +95,77 @@ TibiaSidebarPanel
     source: /images/automap/automap-button-zoomout
     !tooltip: tr('Zoom out (Alt+Home)')
     @onClick: zoomOut()
+
+  // Map View: the rose and the buttons lie on the map, shown by mapview.lua in place of the ones above
+  TibiaMinimapRose
+    id: mapRose
+    anchors.top: minimapBorder.top
+    anchors.right: minimapBorder.right
+    margin-top: 4
+    margin-right: 4
+    visible: false
+
+  MapViewButton
+    id: mapLayerDown
+    anchors.left: minimapBorder.left
+    anchors.bottom: minimapBorder.bottom
+    margin-left: 4
+    margin-bottom: 4
+    source: /images/automap/automap-button-layerdown
+    !tooltip: tr('One Floor Down')
+    @onClick: downLayer()
+
+  MapViewButton
+    id: mapLayerUp
+    anchors.left: mapLayerDown.left
+    anchors.bottom: mapLayerDown.top
+    margin-bottom: 1
+    source: /images/automap/automap-button-layerup
+    !tooltip: tr('One Floor Up')
+    @onClick: upLayer()
+
+  MapViewButton
+    id: mapFull
+    anchors.left: mapLayerUp.left
+    anchors.bottom: mapLayerUp.top
+    margin-bottom: 1
+    source: /images/automap/automap-button-cyclopediamap
+    !tooltip: tr('Go to Cyclopedia Map')
+    @onClick: openCyclopediaMap()
+
+  MapViewButton
+    id: mapSurface
+    anchors.left: mapFull.left
+    anchors.bottom: mapFull.top
+    margin-bottom: 1
+    source: /images/automap/automap-button-surfaceview
+    !tooltip: tr('Switch between Map View and Surface View')
+    @onClick: toggleSurfaceView()
+
+  MapViewButton
+    id: mapZoomIn
+    anchors.right: minimapBorder.right
+    anchors.bottom: minimapBorder.bottom
+    margin-right: 4
+    margin-bottom: 4
+    source: /images/automap/automap-button-zoomin
+    !tooltip: tr('Zoom in (Alt+End)')
+    @onClick: zoomIn()
+
+  MapViewButton
+    id: mapZoomOut
+    anchors.left: mapZoomIn.left
+    anchors.bottom: mapZoomIn.top
+    margin-bottom: 1
+    source: /images/automap/automap-button-zoomout
+    !tooltip: tr('Zoom out (Alt+Home)')
+    @onClick: zoomOut()
+
+  MapViewButton
+    id: mapCenter
+    anchors.left: mapZoomOut.left
+    anchors.bottom: mapZoomOut.top
+    margin-bottom: 1
+    source: /images/automap/automap-button-center
+    !tooltip: tr('Center the map on your character')
+    @onClick: resetMap()

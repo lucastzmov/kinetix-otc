@@ -53,6 +53,14 @@ OptionPage
         !text: tr('Show an Extra Right Panel')
         !gui-help: tr('Second side panel on the right.')
       OptionCheck
+        id: showMapView
+        !text: tr('Show Large Minimap')
+        !gui-help: tr('The minimap fills a panel over the sidebars, with its buttons on the map. Drag the bottom border of the panel to change its height.')
+      OptionCheck
+        id: showMapViewLeft
+        !text: tr('Large Minimap on the Left Side')
+        !gui-help: tr('The large minimap lies over the left sidebars. You can also drag it by its title to the other side.')
+      OptionCheck
         id: openMaximized
         !text: tr('Open Containers Maximized')
         !gui-help: tr('New containers open with their full height.')
@@ -108,4 +116,4 @@ OptionPage
         &minimumScrollValue: 1
         &maximumScrollValue: 9
   OptionResetButton
-    @onReset: modules.client_options.resetOptions({ 'enableHighlightMouseTarget', 'nativeCursor', 'showSpellGroupCooldowns', 'framesRarity', 'showExpiryInInvetory', 'showExpiryInContainers', 'showExpiryOnUnusedItems', 'showAnimatedCursor', 'showBigCursor', 'showDragIcon', 'crosshair', 'showLeftPanel', 'showRightExtraPanel', 'openMaximized', 'hudScale', 'creatureInformationScale', 'staticTextScale', 'animatedTextScale' })
+    @onReset: modules.client_options.resetOptions({ 'enableHighlightMouseTarget', 'nativeCursor', 'showSpellGroupCooldowns', 'framesRarity', 'showExpiryInInvetory', 'showExpiryInContainers', 'showExpiryOnUnusedItems', 'showAnimatedCursor', 'showBigCursor', 'showDragIcon', 'crosshair', 'showLeftPanel', 'showRightExtraPanel', 'showMapView', 'showMapViewLeft', 'openMaximized', 'hudScale', 'creatureInformationScale', 'staticTextScale', 'animatedTextScale' })

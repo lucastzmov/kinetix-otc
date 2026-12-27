@@ -819,6 +819,22 @@ return {
             modules.game_interface.setSidePanelVisible(modules.game_interface.getRightExtraPanel(), value)
         end
     },
+    showMapView                       = {
+        value = true,
+        action = function(value, options, controller, panels, extraWidgets)
+            if modules.game_minimap and modules.game_minimap.setMapViewEnabled then
+                modules.game_minimap.setMapViewEnabled(value)
+            end
+        end
+    },
+    showMapViewLeft                   = {
+        value = false,
+        action = function(value, options, controller, panels, extraWidgets)
+            if modules.game_minimap and modules.game_minimap.setMapViewLeft then
+                modules.game_minimap.setMapViewLeft(value)
+            end
+        end
+    },
     showSpellGroupCooldowns           = {
         value = true,
         action = function(value, options, controller, panels, extraWidgets)
