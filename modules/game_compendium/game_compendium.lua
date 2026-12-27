@@ -33,7 +33,6 @@ local CATEGORY_BUTTON_SPACING = 1 -- must match the #categoryPanel layout spacin
 
 compendiumController = Controller:new()
 
-local compendiumButton = nil
 local treeView = nil
 local categoryRadioGroup = nil
 local newsData = nil
@@ -302,24 +301,6 @@ local function saveNewsCache(data)
         return false
     end
     return true
-end
-
--- 0x98 of the server: there are news. The button stays highlighted until the window is opened, and the same news do not
--- highlight it again in the next login.
-local SEEN_NEWS_SETTING = "compendiumSeenNews"
-local newsAnnounced = false
-
-local function updateHighlight()
-    local highlight = compendiumButton and compendiumButton:getChildById("highlight")
-    if highlight then
-        highlight:setVisible(newsAnnounced and
-            getDataTimestamp(newsData) > (tonumber(g_settings.getString(SEEN_NEWS_SETTING)) or 0))
-    end
-end
-
-local function markNewsAsSeen()
-    g_settings.set(SEEN_NEWS_SETTING, tostring(getDataTimestamp(newsData)))
-    updateHighlight()
 end
 
 -- /*=============================================
@@ -670,9 +651,6 @@ local function requestRemoteNews()
         needsRebuild = true
         if isUiAlive() and compendiumController.ui:isVisible() then
             buildNewsUI()
-            markNewsAsSeen()
-        else
-            updateHighlight()
         end
         if modules.game_playerguide and modules.game_playerguide.refreshView then
             modules.game_playerguide.refreshView()
@@ -692,15 +670,11 @@ function show()
     compendiumController.ui:show()
     compendiumController.ui:raise()
     compendiumController.ui:focus()
-    if compendiumButton then
-        compendiumButton:setOn(true)
-    end
 
     ensureNews()
     if needsRebuild then
         buildNewsUI()
     end
-    markNewsAsSeen()
     requestRemoteNews()
 end
 
@@ -710,9 +684,6 @@ function hide()
     end
 
     compendiumController.ui:hide()
-    if compendiumButton then
-        compendiumButton:setOn(false)
-    end
 end
 
 -- Player Guide entries the level has unlocked, for the Player Guide widget (15.40 client.exe 1405c81f0): highest
@@ -804,15 +775,11 @@ function showEntry(id)
     return true
 end
 
--- 0x98: opens the window on the entry, or only tells that there are news
+-- 0x98: opens the window on the entry; a mere announcement of news (highlight) has no button to light up
 function onGameNews(newsId, highlight)
     if not highlight then
         showEntry(newsId)
-        return
     end
-    newsAnnounced = true
-    ensureNews()
-    updateHighlight()
 end
 
 function refresh()
@@ -915,11 +882,6 @@ function compendiumController:onTerminate()
         treeView = nil
     end
 
-    if compendiumButton then
-        compendiumButton:destroy()
-        compendiumButton = nil
-    end
-
     newsData = nil
     otcPageCache = nil
     lastRefresh = nil
@@ -930,25 +892,9 @@ function compendiumController:onGameStart()
     -- the Player Guide widget shows entries of the news before this window is ever opened
     ensureNews()
     requestRemoteNews()
-
-    if not compendiumButton then
-        compendiumButton = modules.game_mainpanel.addToggleButton("compendiumButton", tr("Compendium"),
-            IMAGES_PATH .. "button_compendium", toggle, false, 22)
-        -- button_compendium is a vertical sprite: normal state at y 0-20, active state at y 20-40.
-        if compendiumButton then
-            compendiumButton:mergeStyle({
-                ["$pressed"] = { ["image-clip"] = "0 20 20 20" },
-                ["$on"] = { ["image-clip"] = "0 20 20 20" }
-            })
-        end
-    end
-    -- the packet may have come before the button
-    updateHighlight()
 end
 
 function compendiumController:onGameEnd()
     hide()
-    newsAnnounced = false
-    updateHighlight()
     otcRequestId = cancelRequest(otcRequestId)
 end

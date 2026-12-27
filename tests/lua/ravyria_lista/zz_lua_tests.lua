@@ -147,27 +147,14 @@ step(function()
         eq(board:parseShopItem({ id = '0', offerType = '0', itemId = '3043', secondItemId = '3035' }).secondItemId, 0)
     end)
 
-    test('Game news: the Compendium button is highlighted until the window opens, once for the same news', function()
+    test('Game news: no Compendium button, and the news still open the window', function()
         local compendium = modules.game_compendium
-        local button
-        for _, widget in ipairs(rootWidget:recursiveGetChildren()) do
-            if widget:getId() == 'compendiumButton' and widget:getChildById('highlight') then button = widget end
-        end
-        assert(button, 'no button')
-        local highlight = button:getChildById('highlight')
-        local seen = g_settings.getString('compendiumSeenNews')
-        g_settings.set('compendiumSeenNews', '0')
+        eq(modules.game_mainpanel.optionsController.ui.onPanel.options:getChildById('compendiumButton'), nil, 'button')
         signalcall(g_game.onGameNews, 1, true)
-        eq(highlight:isExplicitlyVisible(), true, 'news')
-        compendium.show()
-        eq(highlight:isExplicitlyVisible(), false, 'opened')
-        compendium.hide()
-        signalcall(g_game.onGameNews, 1, true)
-        eq(highlight:isExplicitlyVisible(), false, 'same news')
+        eq(compendium.compendiumController.ui:isVisible(), false, 'announcement only')
         signalcall(g_game.onGameNews, 1, false)
-        eq(compendium.compendiumController and compendium.compendiumController.ui:isVisible(), true, 'opens')
+        eq(compendium.compendiumController.ui:isVisible(), true, 'opens')
         compendium.hide()
-        g_settings.set('compendiumSeenNews', seen)
     end)
 end)
 
