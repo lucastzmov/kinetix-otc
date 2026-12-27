@@ -5266,6 +5266,7 @@ locale = {
     ["Hide this quest line from this list."] = "Esconder esta linha de quest da lista.",
     ["Always show this quest line in this list."] = "Sempre mostrar esta linha de quest na lista.",
     ["No quest line selected"] = "Nenhuma linha de quest escolhida",
+    ["Welcome gift: click to choose your training weapon"] = "Presente de boas-vindas: clique para escolher a sua arma de treino",
     ["New Spell Unlocked"] = "Nova magia liberada",
     ["You have unlocked a new spell: \"%s\"."] = "Você liberou uma magia nova: \"%s\".",
   }

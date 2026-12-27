@@ -2584,6 +2584,10 @@ function setupMapFrame()
     later()
 end
 
+function getMapFrame()
+    return mapFrame
+end
+
 -- popup of the bottom splitter: size of the game window (100% is the 15x11 view
 -- at 32px per tile) and the button that switches the resize mode
 function setupMapScaleIndicator()

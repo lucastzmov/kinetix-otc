@@ -1,0 +1,23 @@
+// over the last square of the game window: bottom right corner. The size (one square) and the
+// margins follow the map (welcomegift.lua). A raised box of the interface with the present inside a sunken slot
+WelcomeGiftButton < TibiaFrame2PixelUpFilled
+  id: welcomeGiftButton
+  size: 46 46
+  anchors.right: gameRightActionPanel.left
+  anchors.bottom: bottomSplitter.top
+  focusable: false
+  phantom: false
+  visible: false
+  change-cursor-image: true
+  cursor: pointer
+
+  TibiaFrame1PixelDownBackdrop
+    anchors.fill: parent
+    margin: 5
+    phantom: true
+
+    UIWidget
+      anchors.fill: parent
+      margin: 2
+      image-source: /images/game/welcomegift/present
+      phantom: true

@@ -1,0 +1,8 @@
+Module
+  name: game_welcomegift
+  description: Box with the present of new characters over the game window
+  author: Ravyria
+  sandboxed: true
+  scripts: [ welcomegift ]
+  @onLoad: init()
+  @onUnload: terminate()
