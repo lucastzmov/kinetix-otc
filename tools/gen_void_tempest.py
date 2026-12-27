@@ -1,4 +1,4 @@
-"""Draws the "Void Tempest" aura of the Customise Character window: violet and gold lightning that climbs around the body.
+"""Draws the "Void Tempest" aura of the Customise Character window: thin violet lightning, small and slow, around the body.
 
     python tools/gen_void_tempest.py [output folder]
 
@@ -15,15 +15,13 @@ from PIL import Image, ImageDraw, ImageFilter
 import gen_astral_set as base
 from gen_astral_set import CENTRE, ORBIT, UP, save
 
-NAME, FRAMES, DELAY = "void-tempest", 24, 70
+NAME, FRAMES, DELAY = "void-tempest", 32, 110
 TAU = 2 * math.pi
-CORE, LILAC, VOID, DEEP = (253, 246, 255), (214, 160, 255), (160, 72, 246), (104, 34, 186)
-GOLD, GOLD_LIGHT = (246, 200, 72), (255, 240, 184)
+CORE, LILAC, VOID, DEEP = (226, 190, 255), (190, 124, 250), (160, 72, 246), (104, 34, 186)
 
-# first frame, frames alive, angle of the foot, turns around the body, height of both ends, radius, golden
+# first frame, frames alive, angle of the foot, turns around the body, height of both ends, radius
 BOLTS = [
-    (0, 8, 0.2, 0.62, 0, 29, 17, False), (4, 7, 3.4, -0.48, 2, 24, 18, False), (8, 8, 1.7, -0.66, 0, 30, 17, True),
-    (12, 7, 5.2, 0.50, 3, 26, 18, False), (16, 8, 2.6, 0.64, 0, 29, 17, False), (20, 7, 0.9, -0.52, 1, 25, 18, True),
+    (0, 9, 0.2, 0.42, 0, 17, 13), (8, 9, 3.4, -0.36, 1, 15, 13), (16, 9, 1.7, -0.44, 0, 18, 13), (24, 9, 5.2, 0.38, 1, 16, 13),
 ]
 
 
@@ -34,8 +32,8 @@ def place(angle, height, radius):
 
 def jagged(rng, bolt, spread):
     """Points of a bolt, from the foot to the top: (screen, in front of the creature)."""
-    _, _, foot, turns, low, high, radius, _ = bolt
-    count, points = 15, []
+    _, _, foot, turns, low, high, radius = bolt
+    count, points = 11, []
     for k in range(count + 1):
         t = k / count
         p, front = place(foot + TAU * turns * t + rng.uniform(-0.10, 0.10), low + (high - low) * t,
@@ -67,10 +65,9 @@ def paint(frame):
         if age >= bolt[1]:
             continue
         life = age / (bolt[1] - 1)
-        shape = random.Random(index * 97 + age // 2)  # the path jumps every two frames
+        shape = random.Random(index * 97 + age // 4)  # the path changes every four frames
         noise = random.Random(index * 1009 + age)
-        points = jagged(shape, bolt, 2.0)
-        edge, bright = (GOLD, GOLD_LIGHT) if bolt[7] else (VOID, CORE)
+        points = jagged(shape, bolt, 1.3)
         if age == 0:  # it leaves the ground
             keep = lambda t: t < 0.45
         elif life < 0.6:
@@ -79,31 +76,25 @@ def paint(frame):
             holes = [noise.random() for _ in range(3)]
             size = 0.30 * (1.15 - life)
             keep = lambda t: any(abs(t - h) < size for h in holes)
-        # a second, darker path beside the first one, then the edge, then the white core
-        if life < 0.7:
-            stroke(draws, jagged(noise, bolt, 3.0), DEEP if not bolt[7] else VOID, 1, lambda t: int(t * 15 + index) % 5 < 2)
-        if 0 < life < 0.6:
-            stroke(draws, points, edge, 3, keep)
-        stroke(draws, points, bright if life < 0.75 else (edge if bolt[7] else LILAC), 1, keep)
-        if 0 < life < 0.75:  # the core is thicker in some places
-            stroke(draws, points, bright, 2, lambda t: (keep is None or keep(t)) and int(t * 15 + index + age // 2) % 5 < 2)
+        # violet, with a lighter core in some places only
+        stroke(draws, points, VOID if life < 0.75 else DEEP, 1, keep)
         if life < 0.75:
-            for _ in range(3):
-                k = noise.randrange(1, len(points) - 1)
-                if keep is None or keep(k / 15):
-                    fork(noise, draws, *points[k], edge, noise.randrange(2, 4))
+            stroke(draws, points, LILAC, 1, lambda t: (keep is None or keep(t)) and int(t * 11 + index) % 4 != 0)
+            stroke(draws, points, CORE, 1, lambda t: (keep is None or keep(t)) and int(t * 11 + index) % 4 == 2)
+        if 0 < life < 0.6:
+            fork(shape, draws, *points[shape.randrange(2, 9)], VOID, 2)
     # short sparks that run on the ground
-    rng = random.Random(frame // 2 + 500)
-    for _ in range(3):
+    rng = random.Random(frame // 4 + 500)
+    for _ in range(1):
         a = rng.uniform(0, TAU)
-        points = [place(a + 0.16 * k, rng.uniform(0, 1.5), 19 + rng.uniform(-1.5, 1.5)) for k in range(4)]
-        stroke(draws, points, rng.choice((VOID, LILAC, VOID)))
-    # golden embers that rise
-    for k in range(6):
+        points = [place(a + 0.16 * k, rng.uniform(0, 1.5), 13 + rng.uniform(-1, 1)) for k in range(3)]
+        stroke(draws, points, VOID)
+    # embers that rise
+    for k in range(3):
         life = (frame / FRAMES + k * 0.37) % 1
-        p, front = place(k * 2.4 + life, 3 + 24 * life, 18 - 3 * life)
+        p, front = place(k * 2.4 + life, 2 + 16 * life, 13 - 2 * life)
         x, y = np.round(p)
-        draws[front].point((x, y), fill=(*(GOLD_LIGHT if life < 0.4 else GOLD), 255 if life < 0.75 else 140))
+        draws[front].point((x, y), fill=(*(LILAC if life < 0.4 else VOID), 255 if life < 0.75 else 140))
 
     sheet = np.zeros((ORBIT * 2, ORBIT, 4), np.uint8)
     for row, image in enumerate(lines):
@@ -116,7 +107,7 @@ def shine(image, ground, frame):
     a = np.asarray(image).astype(float)
     alpha = a[..., 3:] / 255
     soft = np.zeros_like(a)
-    for radius, power in ((1.4, 0.8), (3.4, 1.1)):
+    for radius, power in ((1.2, 0.55), (2.6, 0.6)):
         blurred = [np.asarray(Image.fromarray((a[..., c] * alpha[..., 0]).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius)), float)
                    for c in range(3)]
         weight = np.asarray(Image.fromarray(a[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius)), float) / 255
@@ -124,13 +115,13 @@ def shine(image, ground, frame):
         soft[..., 3] += weight * power
     weight = np.maximum(soft[..., 3:], 1e-6)
     tint = soft[..., :3] / weight * 0.45 + np.array(VOID) * 0.55
-    level = np.minimum(weight[..., 0], 0.62)
+    level = np.minimum(weight[..., 0], 0.42)
     if ground:
         yy, xx = np.mgrid[0:ORBIT, 0:ORBIT]
         d = np.hypot(xx - CENTRE[0], yy - CENTRE[1])
-        floor = np.clip(1 - np.abs(d - 13) / 10, 0, 1) * (0.20 + 0.05 * math.sin(TAU * 2 * frame / FRAMES))
+        floor = np.clip(1 - np.abs(d - 9) / 8, 0, 1) * (0.14 + 0.03 * math.sin(TAU * frame / FRAMES))
         tint = (tint * level[..., None] + np.array(DEEP) * floor[..., None]) / np.maximum(level + floor, 1e-6)[..., None]
-        level = np.minimum(level + floor, 0.66)
+        level = np.minimum(level + floor, 0.46)
     level[level < 0.02] = 0
     glow = Image.fromarray(np.dstack([np.clip(tint, 0, 255), level * 255]).astype(np.uint8), "RGBA")
     glow.alpha_composite(image)
@@ -143,4 +134,4 @@ if __name__ == "__main__":
     save(NAME, frames, DELAY)
     whole = Image.fromarray(frames[3][:ORBIT].copy(), "RGBA")
     whole.alpha_composite(Image.fromarray(frames[3][ORBIT:].copy(), "RGBA"))
-    whole.crop((13, 17, 77, 81)).save(os.path.join(base.OUT, NAME + "-icon.png"))
+    whole.crop((23, 23, 87, 87)).save(os.path.join(base.OUT, NAME + "-icon.png"))
