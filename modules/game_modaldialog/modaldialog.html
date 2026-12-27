@@ -1,7 +1,8 @@
 <style>
     /* ServerModalDialog.qml: text TibiaText styleType Dialog; list TibiaTableView (TibiaFrame1PixelDown, 16 px rows,
-       alternate #484848/#414141, selection #585858, TextFieldText / TextFieldTextSelected); no hover state */
-    .modal-message { width: 1px; height:1px; text-align: justify; color: $text-dialog;
+       alternate #484848/#414141, selection #585858, TextFieldText / TextFieldTextSelected); no hover state.
+       The fonts must be named: without one, the engine uses verdana-11px-antialised and not the Verdana Bold of the client */
+    .modal-message { width: 1px; height:1px; text-align: justify; color: $text-dialog; font: $font-default-lines;
         --text-auto-resize: true; --text-wrap: true; margin-left: -1;
         margin-top: -7; overflow: auto; white-space: pre-wrap;  }
     .choice-list { background-color: $tableview-background; margin-top: 5px; margin-bottom: 5px; overflow: scroll;
@@ -10,8 +11,8 @@
         /* padding 1 keeps the rows inside the frame (paddingBottomAndTop 2); the transparent 1 px border keeps the
            scroll bar inside it too */
         --border-width: 1; --border-color: alpha }
-    .choice-item { height: 16px; box-sizing: border-box; padding: 1px 5px 2px 2px; cursor: pointer; width: 215px;
-        color: $text-textfield; }
+    .choice-item { height: 16px; box-sizing: border-box; padding: 0px 5px 0px 2px; cursor: pointer; width: 215px;
+        color: $text-textfield; font: $font-default; }
     /* the engine counts the rows so that the first one matches :nth-child(even): first #484848, second #414141 */
     .choice-item:nth-child(even) { background-color: $tableview-item-background; }
     .choice-item:nth-child(odd) { background-color: $tableview-alternate-background; }
