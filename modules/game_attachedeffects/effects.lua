@@ -181,6 +181,8 @@ for id, piece in pairs({
     [18] = { 'Crown of Thorns', 'thorn-ring', light = { color = 24, intensity = 2 } },
     [19] = { 'Chains of War', 'chain-ring' },
     [20] = { 'Holy Sun', 'holy-sun', light = { color = 206, intensity = 3 } },
+    -- lightning around the body, drawn by tools/gen_void_tempest.py
+    [25] = { 'Void Tempest', 'void-tempest', follow = true, light = { color = 119, intensity = 3 } },
     -- effects: they turn around the body
     [21] = { 'Fireballs', 'fireballs', follow = true, light = { color = 198, intensity = 2 } },
     [22] = { 'Ice Shards', 'ice-shards', follow = true },
