@@ -203,6 +203,18 @@ TibiaStaticMainDialog
 
           AccountFormRow
             AccountFormLabel
+              !text: tr('Vocation:')
+            TibiaComboBox
+              id: vocation
+              width: 180
+              anchors.left: parent.left
+              anchors.top: parent.top
+              margin-left: 149
+            AccountFormCheckIcon
+              id: vocationCheck
+
+          AccountFormRow
+            AccountFormLabel
               !text: tr('Recommended World:')
             TibiaText
               id: worldLabel

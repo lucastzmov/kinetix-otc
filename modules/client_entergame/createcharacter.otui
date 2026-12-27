@@ -45,18 +45,17 @@ TibiaStaticMainDialog
           AccountFormCheckIcon
             on: true
 
-        AccountFormRadioRow
+        AccountFormRow
           AccountFormLabel
-            !text: tr('Play Tutorial:')
-          AccountFormRadio
-            id: tutorialYes
-            !text: tr('Yes')
-          AccountFormRadio
-            id: tutorialNo
-            !text: tr('No')
-            margin-left: 230
+            !text: tr('Vocation:')
+          TibiaComboBox
+            id: vocation
+            width: 180
+            anchors.left: parent.left
+            anchors.top: parent.top
+            margin-left: 149
           AccountFormCheckIcon
-            on: true
+            id: vocationCheck
 
     WorldSelectionPanel
       id: worldSelection

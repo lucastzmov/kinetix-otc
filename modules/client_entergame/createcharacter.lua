@@ -6,6 +6,8 @@
 --   {"Type":"GenerateCharacterName"}                          -> GeneratedName
 --   {"Type":"createCharacter","SessionKey","CharacterName","CharacterSex","SelectedWorld","PlayTutorial",
 --    "ClientType","NameIsGenerated","DistributionChannel"}
+-- Ravyria: "Vocation" is ours. The character starts at level 8 in Thais, so the tutorial question is gone and
+-- PlayTutorial is always false.
 -- Without the service the worlds come from the login (playdata.worlds) and the name is checked only here.
 
 CreateCharacter = {}
@@ -13,7 +15,7 @@ CreateCharacter = {}
 local window
 local worldPanel
 local sexGroup
-local tutorialGroup
+local vocation = ''
 local nameCheckEvent
 local requestId = 0
 local nameValid = false
@@ -87,11 +89,24 @@ function CreateCharacter.validateName(name)
     return true
 end
 
+-- Fills the vocation box of this window and of Start Your Journey. onChange gets '' until one is chosen.
+function CreateCharacter.setupVocations(combo, onChange)
+    combo:clearOptions()
+    combo:addOption('-', '')
+    for _, name in ipairs({ 'Knight', 'Paladin', 'Sorcerer', 'Druid', 'Monk' }) do
+        combo:addOption(tr(name), name)
+    end
+    combo.onOptionChange = function(_, _, data)
+        onChange(data or '')
+    end
+    onChange('')
+end
+
 local function updateCreateButton()
     if not window then
         return
     end
-    local enabled = nameValid and WorldSelection.getSelected(worldPanel) ~= nil and not processing
+    local enabled = nameValid and vocation ~= '' and WorldSelection.getSelected(worldPanel) ~= nil and not processing
     part('createButton'):setEnabled(enabled)
 end
 
@@ -195,24 +210,9 @@ function CreateCharacter.show()
     sexGroup:addWidget(part('female'))
     sexGroup:selectWidget(part('male'))
 
-    -- the tutorial is played inside the client from a recording: without it "No" is fixed (official
-    -- canChangePlayTutorial = false)
-    local tutorial = modules.game_tutorial and modules.game_tutorial.TutorialController
-    local canPlay = tutorial ~= nil and tutorial.canPlaySession ~= nil and tutorial:canPlaySession()
-    tutorialGroup = UIRadioGroup.create()
-    tutorialGroup:addWidget(part('tutorialYes'))
-    tutorialGroup:addWidget(part('tutorialNo'))
-    -- ASSUMED(15.40): the default comes from the controller; "Yes" for the first character of the account
-    local firstCharacter = #(G.characters or {}) == 0
-    tutorialGroup:selectWidget(part(canPlay and firstCharacter and 'tutorialYes' or 'tutorialNo'))
-    part('tutorialYes'):setEnabled(canPlay)
-    part('tutorialNo'):setEnabled(canPlay)
-
     -- the second radio keeps the official position (235) and moves right when a translation is longer
-    for _, pair in ipairs({ { 'male', 'female' }, { 'tutorialYes', 'tutorialNo' } }) do
-        local first, second = part(pair[1]), part(pair[2])
-        second:setMarginLeft(math.max(second:getMarginLeft(), first:getMarginLeft() + first:getWidth() + 12))
-    end
+    local male, female = part('male'), part('female')
+    female:setMarginLeft(math.max(female:getMarginLeft(), male:getMarginLeft() + male:getWidth() + 12))
 
     part('suggestNameButton'):setEnabled(serviceUrl() ~= nil)
     watchFocus(window, { part('nameEdit') }, function()
@@ -226,6 +226,12 @@ function CreateCharacter.show()
     nameValid = false
     nameIsGenerated = false
     setNameState(false)
+
+    CreateCharacter.setupVocations(part('vocation'), function(value)
+        vocation = value
+        part('vocationCheck'):setOn(value ~= '')
+        updateCreateButton()
+    end)
 
     WorldSelection.setup(worldPanel, { worlds = {}, onSelect = updateCreateButton })
     loadWorlds(function(worlds, recommended)
@@ -245,10 +251,6 @@ function CreateCharacter.hide()
     if sexGroup then
         sexGroup:destroy()
         sexGroup = nil
-    end
-    if tutorialGroup then
-        tutorialGroup:destroy()
-        tutorialGroup = nil
     end
     if window then
         window:destroy()
@@ -278,7 +280,8 @@ function CreateCharacter.buildRequest()
         CharacterName = part('nameEdit'):getText(),
         CharacterSex = sexGroup:getSelectedWidget() == part('female') and 'female' or 'male',
         SelectedWorld = world and world.Name or '',
-        PlayTutorial = tutorialGroup:getSelectedWidget() == part('tutorialYes'),
+        Vocation = vocation,
+        PlayTutorial = false,
         ClientType = 'Client',
         NameIsGenerated = nameIsGenerated,
         DistributionChannel = 'Regular',

@@ -10,6 +10,7 @@ local sexModeGroup = nil
 local Worlds = {}
 local recommendedWorld = nil
 local selectedWorld = ''
+local vocation = ''
 local processing = false
 
 -- what the service (or the local rules) answered for each field: valid, and the reason when it is not
@@ -93,6 +94,7 @@ function buildCreateAccountRequest(info)
         Password = info.password,
         CharacterName = info.characterName,
         CharacterSex = info.characterSex,
+        Vocation = info.vocation, -- Ravyria: not in the official body
         SelectedWorld = info.selectedWorld,
         ClientType = "Client",
         PersonalizedAdsAccepted = info.personalizedAds == true,
@@ -105,12 +107,12 @@ end
 
 local CHECK_ICONS = {
     email = 'emailCheck', password = 'passwordCheck', repeatPassword = 'repeatPasswordCheck',
-    terms = 'termsCheck', name = 'nameCheck', world = 'worldCheck'
+    terms = 'termsCheck', name = 'nameCheck', vocation = 'vocationCheck', world = 'worldCheck'
 }
 
 local function isFormValid()
     local account = state.email and state.password and state.repeatPassword and state.terms
-    local character = state.name and state.world
+    local character = state.name and state.vocation and state.world
     return (account and character) == true, account == true, character == true
 end
 
@@ -326,6 +328,7 @@ function onClickStartPlaying()
         password = part('passwordEdit'):getText(),
         characterName = part('nameEdit'):getText(),
         characterSex = sexModeGroup:getSelectedWidget() == part('female') and 'female' or 'male',
+        vocation = vocation,
         selectedWorld = selectedWorld,
         personalizedAds = part('adsCheckBox'):isChecked()
     }
@@ -504,6 +507,10 @@ function createWidgetAccount()
             recommendedWorld = Worlds[1].Name
         end
         setSelectedWorld(recommendedWorld)
+        CreateCharacter.setupVocations(part('vocation'), function(value)
+            vocation = value
+            setState('vocation', value ~= '')
+        end)
         connectFields()
         addEvent(function()
             if window then
