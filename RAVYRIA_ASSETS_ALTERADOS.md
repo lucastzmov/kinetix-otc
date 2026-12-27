@@ -1,6 +1,6 @@
 # Ravyria: itens com visual alterado
 
-Atualizado em 26/12/2026. São **1075 itens** com o visual trocado e **7 itens novos** no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
+Atualizado em 26/12/2026. São **1084 itens** com o visual trocado e **7 itens novos** no client, comparando os assets atuais com os originais. Os números são os Client IDs, e os nomes são os do jogo.
 
 Nos itens que já existiam, só o visual mudou. Outfits, efeitos e mísseis continuam os originais.
 
@@ -42,8 +42,9 @@ Nos itens que já existiam, só o visual mudou. Outfits, efeitos e mísseis cont
 | Pilar de pedra e escada 438 | 6 |
 | Grade do portão | 4 |
 | Bandeiras (itens novos) | 7 |
-| Paredes de pedra 7645 (Targuna) | 77 |
+| Paredes de pedra 7645 (Targuna) | 85 |
 | Lampião de bambu | 2 |
+| Skill trainer 52963 | 1 |
 | Teias | 3 |
 | Barcos: Casco | 25 |
 | Barcos: cabine, paredes, janelas e portas | 28 |
@@ -577,6 +578,7 @@ Na nossa pedra cinza, com arcos, pilares e portas na nossa madeira; joias e ouro
 | 7724 | open door |
 | 7725 a 7728 | gate of expertise |
 | 44569 | (sem nome) |
+| 52965 a 52972 | (sem nome) |
 
 ## Lampião de bambu
 
@@ -585,6 +587,14 @@ Ferro velho, nossa madeira e luz roxa void.
 | Client ID | Nome |
 |---|---|
 | 2116 a 2117 | bamboo lamp |
+
+## Skill trainer 52963
+
+Base na nossa pedra, armadura em ferro velho, detalhes em ouro, escudo roxo e orbe de luz roxa void.
+
+| Client ID | Nome |
+|---|---|
+| 52963 | skill trainer |
 
 ## Teias
 
