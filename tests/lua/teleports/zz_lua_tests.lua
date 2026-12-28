@@ -61,6 +61,13 @@ step(function()
             for _, id in ipairs(hunt.supplies or {}) do assert(env.TELEPORT_ITEMS[id], id) end
             for _, id in ipairs(hunt.loot or {}) do assert(env.TELEPORT_ITEMS[id], id) end
         end
+        for _, boss in ipairs(env.TELEPORT_BOSSES) do
+            assert(not ids[boss.id], 'repeated id ' .. boss.id)
+            ids[boss.id] = true
+            assert(#boss.creatures > 0, boss.name)
+            for _, name in ipairs(boss.creatures) do eq(#env.TELEPORT_CREATURES[name].damage, 7, name) end
+            for _, id in ipairs(boss.loot or {}) do assert(env.TELEPORT_ITEMS[id], id) end
+        end
     end)
     g_game.getProtocolGame = function()
         return { sendExtendedOpcode = function(_, opcode, buffer) sent[#sent + 1] = opcode .. ' ' .. buffer end }
@@ -81,23 +88,32 @@ step(function()
         eq(#kinds:getTabs(), 2)
         assert(math.abs(kinds.hunts:getWidth() - kinds.bosses:getWidth()) <= 1)
     end)
-    test('one card for each hunt', function()
-        local expected = 0
-        for _, hunt in ipairs(teleports().TELEPORT_HUNTS) do
-            if not hunt.boss then expected = expected + 1 end
-        end
-        eq(visibleCards(), expected)
-    end)
+    test('one card for each hunt', function() eq(visibleCards(), #teleports().TELEPORT_HUNTS) end)
     window().listPage.kinds:selectTab('bosses')
 end)
 step(function()
-    test('the Bosses tab shows only bosses', function()
+    test('one card for each boss, with the class instead of the vocation and team', function()
+        eq(visibleCards(), #teleports().TELEPORT_BOSSES)
+        local filters = window().listPage.filters
+        eq(filters.class:isVisible(), true)
+        eq(filters.vocation:isVisible(), false)
+        eq(filters.team:isVisible(), false)
+    end)
+    window().listPage.filters.class:setCurrentOption('Nemesis')
+end)
+step(function()
+    test('class filter', function()
         local expected = 0
-        for _, hunt in ipairs(teleports().TELEPORT_BOSSES) do
-            if hunt.boss then expected = expected + 1 end
+        for _, boss in ipairs(teleports().TELEPORT_BOSSES) do
+            for _, name in ipairs(boss.creatures) do
+                if teleports().TELEPORT_CREATURES[name].class then
+                    if teleports().TELEPORT_CREATURES[name].class == 'Nemesis' then expected = expected + 1 end
+                    break
+                end
+            end
         end
+        assert(expected > 0)
         eq(visibleCards(), expected)
-        eq(window().listPage.nothing:isVisible(), expected == 0)
     end)
     window().listPage.kinds:selectTab('hunts')
     window().listPage.filters.search:setText('  DRAGON lord')
@@ -125,8 +141,7 @@ step(function()
         eq(visibleCards(), expected)
     end)
     test('the Teleport button works at any level (REQUIRE_LEVEL is off)', function()
-        local list = teleports().TELEPORT_HUNTS
-        for index, card in ipairs(window().listPage.list:getChildren()) do
+        for _, card in ipairs(window().listPage.list:getChildren()) do
             eq(card.go:isEnabled(), true, card.name:getText())
         end
     end)
@@ -149,6 +164,16 @@ step(function()
         test('page ' .. hunt.id, function()
             teleports().show()
             teleports().showHunt(hunt)
+        end)
+    end
+    for _, boss in ipairs(teleports().TELEPORT_BOSSES) do
+        test('boss ' .. boss.id, function()
+            teleports().show()
+            teleports().showHunt(boss)
+            eq(window().infoPage.boss:isVisible(), true)
+            eq(window().infoPage.hunt:isVisible(), false)
+            window().goButton.onClick()
+            eq(sent[#sent], '233 go:' .. boss.id)
         end)
     end
     teleports().hide()
