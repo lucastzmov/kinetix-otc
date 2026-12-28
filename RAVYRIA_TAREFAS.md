@@ -2,7 +2,7 @@
 
 Lista do que já foi feito e do que falta fazer no client. O servidor tem a própria lista, no arquivo de mesmo nome do repositório `canary`.
 
-Última atualização: 24/12/2026
+Última atualização: 28/12/2026
 
 ## Como usar
 
@@ -15,6 +15,7 @@ Lista do que já foi feito e do que falta fazer no client. O servidor tem a pró
 
 ### Prioridade média
 
+- [ ] Teleports: antes de abrir o servidor, religar o level mínimo (`REQUIRE_LEVEL` no `teleports.lua` e no `hunt_teleports.lua` do servidor)
 
 ### Prioridade baixa
 
@@ -28,6 +29,7 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 
 ## Falta testar no jogo
 
+- [ ] Teleports: abrir a janela, filtrar, ver as informações de uma hunt e se teleportar. Precisa do servidor com o `hunt_teleports.lua`
 - [ ] Compendium: o botão fica destacado ao entrar com notícia nova e apaga depois de abrir
 - [ ] Task Board: abrir a loja e ver uma oferta de dois itens
 - [ ] Trocar de perfil nas opções com o personagem online e ver se o bot acompanha
@@ -38,6 +40,10 @@ Decidido em 24/12/2026: fica para bem mais tarde. Ninguém deve começar sem o p
 - [ ] Exercise weapons nos dummies
 
 ## Feito
+
+### 28/12/2026
+
+- [x] Botão Teleports: janela com as abas Hunts (276) e Bosses (116), filtros, criaturas, imbuements, trinket, supplies, loot e o botão de teleporte (`modules/game_teleports`)
 
 ### 24/12/2026
 

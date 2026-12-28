@@ -145,7 +145,7 @@ end
 local function optionsPanelHeight(panel)
     local store_count = countVisibleIcons(panel.onPanel.store)
     local store_height = PANEL_CONSTANTS.MULTI_STORE_HEIGHT
-    if panel:isOn() and store_count > 1 then
+    if store_count > 1 then
         store_height = store_count * PANEL_CONSTANTS.MULTI_STORE_HEIGHT + (store_count - 1) * 2
     end
     panel.onPanel.store:setHeight(store_height)

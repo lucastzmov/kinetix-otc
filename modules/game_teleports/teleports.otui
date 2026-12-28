@@ -1,0 +1,720 @@
+// Teleports window (teleports.lua): the hunts and bosses in cards and, after a click, the page of one of them. Crest and
+// ribbon of the official popups (game_tutorial) over a window without caption.
+
+TeleportValue < TibiaFrame1PixelDown
+  height: 18
+  phantom: true
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    text-auto-resize: true
+    color: $text-caption
+
+  TibiaText
+    id: value
+    anchors.left: label.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    margin-right: 5
+    height: 14
+    text-align: right
+    text-elide: true
+    color: $text-white
+
+TeleportCreature < UICreature
+  size: 56 56
+  phantom: true
+
+TeleportCard < TibiaFrame2PixelUpFilled
+  size: 240 132
+  focusable: false
+
+  TibiaFrame1PixelDownBackdrop
+    id: art
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4
+    height: 58
+    phantom: false
+    focusable: false
+    change-cursor-image: true
+    cursor: pointer
+
+    UIWidget
+      id: creatures
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      height: 56
+      phantom: true
+      layout:
+        type: horizontalBox
+
+    TibiaText
+      id: more
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 4
+      margin-right: 5
+      text-auto-resize: true
+      font: $font-outline
+      color: $text-white
+      phantom: true
+
+  UIWidget
+    id: name
+    anchors.bottom: art.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: -5
+    size: 236 17
+    image-source: /game_teleports/images/name-ribbon
+    font: $font-outline
+    color: $text-white
+    text-align: center
+    text-offset: 0 -1
+    padding-left: 12
+    padding-right: 12
+    text-elide: true
+    phantom: true
+
+  TeleportValue
+    id: level
+    anchors.top: art.bottom
+    anchors.left: parent.left
+    margin-top: 7
+    margin-left: 4
+    width: 114
+
+  TeleportValue
+    id: xp
+    anchors.top: level.top
+    anchors.right: parent.right
+    margin-right: 4
+    width: 114
+
+  TeleportValue
+    id: profit
+    anchors.top: level.bottom
+    anchors.left: level.left
+    margin-top: 1
+    width: 114
+
+  TeleportValue
+    id: place
+    anchors.top: profit.top
+    anchors.right: xp.right
+    width: 114
+
+  TibiaButton
+    id: info
+    anchors.bottom: parent.bottom
+    anchors.left: level.left
+    margin-bottom: 4
+    width: 114
+    !text: tr('More info')
+
+  TeleportGoButton
+    id: go
+    anchors.bottom: info.bottom
+    anchors.right: xp.right
+    width: 114
+
+// same blue, size and font of the Buy button of the Store
+TeleportGoButton < TibiaButtonBlue
+  color: #FFFFFF
+  !text: tr('Teleport')
+
+  $disabled:
+    image-source: /images/ui/buttons/button-grey-up
+    color: $font-small-disabled
+
+// the open tab has the blue of the Teleport buttons
+TeleportTab < TibiaDialogTab
+  font: $font-outline
+
+  $on:
+    image-source: /images/ui/buttons/button-blue-up
+    color: #FFFFFF
+
+  $checked:
+    image-source: /images/ui/buttons/button-blue-up
+    color: #FFFFFF
+
+// one creature in the page of a hunt
+TeleportCreatureRow < TibiaFrame2PixelUpFilled
+  height: 70
+  phantom: true
+
+  TibiaFrame1PixelDownBackdrop
+    id: slot
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    size: 60 60
+    phantom: true
+
+    TeleportCreature
+      id: creature
+      anchors.centerIn: parent
+
+  TibiaText
+    id: name
+    anchors.top: parent.top
+    anchors.left: slot.right
+    anchors.right: parent.right
+    margin-top: 13
+    margin-left: 10
+    margin-right: 5
+    height: 14
+    color: $text-white
+
+  TeleportStat
+    id: hp
+    anchors.top: name.bottom
+    anchors.left: name.left
+    margin-top: 10
+    icon-source: /images/game/bestiary/icons/monster-icon-hitpoints
+    !tooltip: tr('Hitpoints')
+
+  TeleportStat
+    id: xp
+    anchors.top: hp.top
+    anchors.left: hp.right
+    icon-source: /images/game/bestiary/icons/monster-icon-experience
+    !tooltip: tr('Experience')
+
+  TeleportStat
+    id: charm
+    anchors.top: hp.top
+    anchors.left: xp.right
+    icon-source: /images/game/bestiary/icons/monster-icon-bonuspoints
+    !tooltip: tr('Charm Points')
+
+// boss: the percentage of the damage of each element that it takes goes under the values
+TeleportBossRow < TeleportCreatureRow
+  height: 96
+
+  UIWidget
+    id: damage
+    anchors.left: name.left
+    anchors.right: parent.right
+    anchors.top: hp.bottom
+    margin-top: 5
+    height: 32
+    phantom: true
+    layout:
+      type: grid
+      cell-size: 64 16
+      flow: true
+
+TeleportStat < UIWidget
+  size: 92 16
+  icon-size: 9 9
+  icon-align: left
+  font: $font-default
+  color: $text-dialog
+  text-align: left
+  text-offset: 14 1
+  phantom: false
+  focusable: false
+
+TeleportItem < UIItem
+  size: 34 34
+  padding: 1
+  virtual: true
+  focusable: false
+  image-source: /images/ui/containerslot
+
+TeleportImbuement < UIWidget
+  size: 34 34
+  image-source: /game_imbuing/new_design/images/imbuement-icons
+  image-smooth: true
+  phantom: false
+  focusable: false
+
+// box with a caption and a line of icons
+TeleportSection < TibiaFrame2PixelUpFilledWithCaption
+  height: 62
+
+  UIWidget
+    id: list
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 21 6 5 6
+    phantom: true
+    layout:
+      type: horizontalBox
+      spacing: 3
+
+  TibiaText
+    id: empty
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 32
+    text-align: center
+    height: 14
+    color: $text-disabled
+    text: -
+
+NewHeadlessWindow
+  id: teleportsWindow
+  size: 786 604
+  // room for the crest over the window at the minimum size of the client
+  margin-top: 16
+  visible: false
+  @onEscape: modules.game_teleports.back()
+
+  UIWidget
+    id: crest
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -33
+    size: 145 56
+    image-source: /images/game/tutorial/backdrop_crest
+    phantom: true
+
+  // ends and a strip without text of the official ribbon, as in game_tutorial
+  UIWidget
+    id: ribbon
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 14
+    size: 300 44
+    phantom: true
+
+    UIWidget
+      id: ribbonLeft
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 64 44
+      image-source: /game_tutorial/assets/images/banner_tutorialpopup01
+      image-clip: 0 0 64 44
+      phantom: true
+
+    UIWidget
+      id: ribbonRight
+      anchors.top: parent.top
+      anchors.right: parent.right
+      size: 64 44
+      image-source: /game_tutorial/assets/images/banner_tutorialpopup01
+      image-clip: 235 0 64 44
+      phantom: true
+
+    UIWidget
+      anchors.top: parent.top
+      anchors.left: ribbonLeft.right
+      anchors.right: ribbonRight.left
+      height: 44
+      image-source: /game_tutorial/assets/images/banner_tutorialpopup01
+      image-clip: 64 0 16 44
+      image-repeated: true
+      phantom: true
+
+    UIWidget
+      id: title
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 22
+      height: 16
+      font: $font-outline
+      color: $text-white
+      text-align: center
+      phantom: true
+
+  UIWidget
+    id: listPage
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 66 14 40 14
+    phantom: true
+
+    // half of the width each; the page below is the same for both
+    TibiaDialogTabBar
+      id: kinds
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 40
+      button-image-x-offset: 136
+      button-text-x-offset: 40
+
+      TeleportTab
+        id: hunts
+        !text: tr('Hunts')
+        tab-icon: /game_cyclopedia/images/tabs/icon-cyclopedia-monsterinfo
+
+      TeleportTab
+        id: bosses
+        !text: tr('Bosses')
+        tab-icon: /game_cyclopedia/images/tabs/icon-cyclopedia-bosstiary
+
+    TibiaFrame2PixelUpFilled
+      id: filters
+      anchors.top: kinds.bottom
+      margin-top: 10
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 30
+
+      TibiaTextSearchField
+        id: search
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 7
+        width: 212
+        !placeholder: tr('Hunt or creature')
+
+      TibiaText
+        id: levelLabel
+        anchors.left: search.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 14
+        text-auto-resize: true
+        !text: tr('Level') .. ':'
+
+      TibiaComboBox
+        id: level
+        anchors.left: levelLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 5
+        width: 100
+
+      TibiaText
+        id: vocationLabel
+        anchors.left: level.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 14
+        text-auto-resize: true
+        !text: tr('Vocation') .. ':'
+
+      TibiaComboBox
+        id: vocation
+        anchors.left: vocationLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 5
+        width: 84
+
+      TibiaText
+        id: teamLabel
+        anchors.left: vocation.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 14
+        text-auto-resize: true
+        !text: tr('Team') .. ':'
+
+      TibiaComboBox
+        id: team
+        anchors.left: teamLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 5
+        width: 84
+
+      // bosses only, in the place of the vocation and the team
+      TibiaText
+        id: classLabel
+        anchors.left: level.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 14
+        text-auto-resize: true
+        visible: false
+        !text: tr('Class') .. ':'
+
+      TibiaComboBox
+        id: class
+        anchors.left: classLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 5
+        width: 100
+        visible: false
+
+    TibiaFrame1PixelDown
+      id: listFrame
+      anchors.top: filters.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      phantom: true
+
+    TibiaScrollView
+      id: list
+      anchors.fill: listFrame
+      margin: 1
+      padding: 3
+      layout:
+        type: grid
+        cell-size: 240 132
+        cell-spacing: 5
+        flow: true
+
+    TibiaText
+      id: nothing
+      anchors.centerIn: listFrame
+      text-auto-resize: true
+      visible: false
+      !text: tr('No hunt found.')
+
+  UIWidget
+    id: infoPage
+    anchors.fill: listPage
+    phantom: true
+    visible: false
+
+    TibiaFrame1PixelDown
+      id: creaturesFrame
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 366
+      phantom: true
+
+    TibiaScrollView
+      id: creatures
+      anchors.fill: creaturesFrame
+      margin: 1
+      padding: 4
+      layout:
+        type: verticalBox
+        spacing: 4
+
+    UIWidget
+      id: hunt
+      anchors.top: parent.top
+      anchors.left: creaturesFrame.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 5
+      phantom: true
+
+      TibiaFrame2PixelUpFilledWithCaption
+        id: summary
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 91
+        text: Hunt
+
+        TeleportValue
+          id: level
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 24
+          margin-left: 7
+          width: 184
+
+        TeleportValue
+          id: place
+          anchors.top: level.top
+          anchors.right: parent.right
+          margin-right: 7
+          width: 184
+
+        TeleportValue
+          id: xp
+          anchors.top: level.bottom
+          anchors.left: level.left
+          margin-top: 3
+          width: 184
+
+        TeleportValue
+          id: profit
+          anchors.top: xp.top
+          anchors.right: place.right
+          width: 184
+
+        TeleportValue
+          id: team
+          anchors.top: xp.bottom
+          anchors.left: level.left
+          margin-top: 3
+          width: 184
+
+        TeleportValue
+          id: vocations
+          anchors.top: team.top
+          anchors.right: place.right
+          width: 184
+
+      TeleportSection
+        id: imbuements
+        anchors.top: summary.bottom
+        anchors.left: summary.left
+        margin-top: 5
+        width: 288
+        !text: tr('Imbuements')
+
+      TeleportSection
+        id: trinket
+        anchors.top: imbuements.top
+        anchors.left: imbuements.right
+        anchors.right: parent.right
+        margin-left: 5
+        !text: tr('Trinket')
+
+      TeleportSection
+        id: supplies
+        anchors.top: imbuements.bottom
+        anchors.left: summary.left
+        anchors.right: parent.right
+        margin-top: 5
+        !text: tr('Supplies')
+
+      TeleportSection
+        id: loot
+        anchors.top: supplies.bottom
+        anchors.left: summary.left
+        anchors.right: parent.right
+        margin-top: 5
+        !text: tr('Most Valuable Loot')
+
+      TibiaFrame2PixelUpFilledWithCaption
+        id: quest
+        anchors.top: loot.bottom
+        anchors.left: summary.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 5
+        !text: tr('Quest')
+
+        UIWidget
+          id: questText
+          anchors.fill: parent
+          margin: 22 8 6 8
+          font: $font-default-lines
+          color: $text-dialog
+          text-align: center
+          text-wrap: true
+          phantom: true
+
+    UIWidget
+      id: boss
+      anchors.top: parent.top
+      anchors.left: creaturesFrame.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 5
+      phantom: true
+
+      TibiaFrame2PixelUpFilledWithCaption
+        id: summary
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 91
+        !text: tr('Boss')
+
+        TeleportValue
+          id: level
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 24
+          margin-left: 7
+          width: 184
+
+        TeleportValue
+          id: place
+          anchors.top: level.top
+          anchors.right: parent.right
+          margin-right: 7
+          width: 184
+
+        TeleportValue
+          id: xp
+          anchors.top: level.bottom
+          anchors.left: level.left
+          margin-top: 3
+          width: 184
+
+        TeleportValue
+          id: cooldown
+          anchors.top: xp.top
+          anchors.right: place.right
+          width: 184
+
+        TeleportValue
+          id: players
+          anchors.top: xp.bottom
+          anchors.left: level.left
+          margin-top: 3
+          width: 184
+
+        TeleportValue
+          id: class
+          anchors.top: players.top
+          anchors.right: place.right
+          width: 184
+
+      TeleportSection
+        id: loot
+        anchors.top: summary.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 5
+        !text: tr('Rarest Loot')
+
+      TibiaFrame2PixelUpFilledWithCaption
+        id: arrival
+        anchors.top: loot.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 5
+        !text: tr('Arrival')
+
+        UIWidget
+          id: arrivalText
+          anchors.fill: parent
+          margin: 22 14 6 14
+          font: $font-default-lines
+          color: $text-dialog
+          text-align: center
+          text-wrap: true
+          phantom: true
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 14
+    margin-bottom: 11
+    width: $button-width-wide
+    !text: tr('Close')
+    @onClick: modules.game_teleports.hide()
+
+  TeleportGoButton
+    id: goButton
+    anchors.right: closeButton.left
+    anchors.bottom: closeButton.bottom
+    margin-right: 5
+    width: $button-width-wide
+    visible: false
+
+  TibiaButton
+    id: backButton
+    anchors.left: parent.left
+    anchors.bottom: closeButton.bottom
+    margin-left: 14
+    width: $button-width-wide
+    !text: tr('Back')
+    visible: false
+    @onClick: modules.game_teleports.back()
+
+  TibiaText
+    id: status
+    anchors.left: backButton.right
+    anchors.right: goButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 10
+    margin-right: 10
+    height: 14
+    text-align: center

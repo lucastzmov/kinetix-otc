@@ -64,6 +64,7 @@ Module
     - game_wheel
     - game_proficiency
     - game_welcomegift
+    - game_teleports
 
   @onLoad: init()
   @onUnload: terminate()

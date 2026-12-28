@@ -1,0 +1,8 @@
+Module
+  name: game_teleports
+  description: Teleports button and window with the hunts and bosses of the server
+  author: Ravyria
+  sandboxed: true
+  scripts: [ hunts, bosses, teleports ]
+  @onLoad: init()
+  @onUnload: terminate()

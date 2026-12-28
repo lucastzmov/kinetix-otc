@@ -1,0 +1,26 @@
+// button of the side panel, in the blue of the Store
+TeleportsButton < largeToggleButton
+  image-source: /images/ui/buttons/button-blue-up
+  image-clip: 0 0 98 40
+  image-border: 1
+  font: $font-outline
+  color: #FFFFFF
+  text: Teleports
+  text-offset: 9 1
+
+  $pressed:
+    image-source: /images/ui/buttons/button-blue-down
+    image-clip: 0 0 98 40
+
+  $on:
+    image-source: /images/ui/buttons/button-blue-down
+    image-clip: 0 0 98 40
+
+// portal at the left of the button of the side panel
+TeleportsButtonIcon < UIWidget
+  anchors.left: parent.left
+  anchors.verticalCenter: parent.verticalCenter
+  margin-left: 11
+  size: 13 14
+  image-source: /game_teleports/images/icon-portal
+  phantom: true
